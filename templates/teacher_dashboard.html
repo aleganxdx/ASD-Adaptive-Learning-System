@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Teacher Portal — LearnAdapt</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  /* Base page grid */
+  .teacher-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  
+  /* Overview Cards Styling */
+  .overview-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .overview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+  }
+  .overview-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+  .ov-icon {
+    font-size: 30px;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .overview-card.info .ov-icon { background: var(--primary-light); color: var(--primary-dark); }
+  .overview-card.primary .ov-icon { background: var(--purple-light); color: var(--purple); }
+  .overview-card.green .ov-icon { background: var(--green-light); color: var(--green); }
+  .overview-card.amber .ov-icon { background: var(--amber-light); color: var(--amber); }
+  .overview-card.purple .ov-icon { background: var(--red-light); color: var(--red); }
+  
+  .ov-details {
+    display: flex;
+    flex-direction: column;
+  }
+  .ov-val {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .ov-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .teacher-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 24px;
+    padding: 0 24px 24px 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    flex: 1;
+  }
+  @media(max-width: 768px) {
+    .teacher-grid {
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+  }
+  .card-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: var(--transition);
+  }
+  .card-panel h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .card-panel p.sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+  .field {
+    margin-bottom: 18px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .assign-input {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    border: 1.5px solid var(--border-s);
+    border-radius: 10px;
+    background: var(--surface2);
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .assign-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(124,185,232,0.15);
+  }
+  .btn-assign {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 4px 14px rgba(124,185,232,0.25);
+  }
+  .btn-assign:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(124,185,232,0.35);
+  }
+  .btn-assign:active {
+    transform: translateY(0);
+  }
+  .btn-assign:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .msg {
+    display: none;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 500;
+    align-items: center;
+    gap: 7px;
+  }
+  .msg.err {
+    background: var(--red-light);
+    color: var(--red);
+    border: 1px solid rgba(239,107,107,.15);
+    display: none;
+  }
+  .msg.ok {
+    background: var(--green-light);
+    color: var(--green);
+    border: 1px solid rgba(76,175,125,.15);
+    display: none;
+  }
+  .msg.show {
+    display: flex;
+  }
+  .children-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .child-card {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    border: 1px solid var(--border-s);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .child-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-sm);
+    border-color: var(--primary);
+  }
+  .child-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .child-name {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .child-id-badge {
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface3);
+    color: var(--text-secondary);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .child-detail-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .detail-label {
+    color: var(--text-secondary);
+  }
+  .detail-val {
+    font-weight: 600;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+  }
+  .badge-sens-low { background: var(--green-light); color: var(--green); }
+  .badge-sens-medium { background: var(--amber-light); color: var(--amber); }
+  .badge-sens-high { background: var(--red-light); color: var(--red); }
+  .badge-modality { background: var(--primary-light); color: var(--primary-dark); }
+  
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+  }
+  .empty-state-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+  .empty-state-text {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .assigned-time {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-align: right;
+  }
+
+  /* Child cards progress bar */
+  .card-progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--surface3);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .card-progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--primary), var(--primary-dark));
+  }
+
+  /* Modal Backdrop */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.25s ease-out forwards;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Modal Content */
+  .modal-content {
+    background: var(--surface);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 950px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    animation: zoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  @keyframes zoomIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .modal-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0;
+  }
+  .modal-close {
+    background: transparent;
+    border: none;
+    font-size: 32px;
+    cursor: pointer;
+    line-height: 1;
+    color: var(--text-secondary);
+    transition: var(--transition);
+  }
+  .modal-close:hover {
+    color: var(--red);
+    transform: scale(1.1);
+  }
+
+  .modal-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .modal-section h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-left: 4px solid var(--primary);
+    padding-left: 10px;
+  }
+
+  /* Stats grid in modal */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+  }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border-s);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .stat-icon {
+    font-size: 26px;
+  }
+  .stat-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Topic Mastery Progress Bars */
+  .topic-progress-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--surface2);
+    padding: 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-s);
+  }
+  .topic-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .topic-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--surface3);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .progress-fill.colours { background: linear-gradient(to right, var(--red), var(--pink)); }
+  .progress-fill.shapes { background: linear-gradient(to right, var(--primary), var(--primary-dark)); }
+  .progress-fill.social { background: linear-gradient(to right, var(--purple), var(--purple-light)); }
+
+  /* Badges flex */
+  .badges-flex {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface2);
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-s);
+  }
+  .badge-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border-s);
+  }
+  .badge-item.bronze { background: #FFF3E0; color: #E65100; border-color: #FFE0B2; }
+  .badge-item.silver { background: #ECEFF1; color: #37474F; border-color: #CFD8DC; }
+  .badge-item.gold { background: #FFFDE7; color: #F57F17; border-color: #FFF9C4; }
+  .badge-item.streak-master { background: #FFEBEE; color: #C62828; border-color: #FFCDD2; }
+  .badge-item.attention-guru { background: #E8F5E9; color: #2E7D32; border-color: #C8E6C9; }
+  .no-badges {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  /* Charts Container */
+  .charts-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .chart-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-box-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    text-align: center;
+  }
+  .chart-canvas-wrapper {
+    flex: 1;
+    position: relative;
+    height: 180px;
+    width: 100%;
+  }
+
+  /* Table Style */
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .session-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+  }
+  .session-table th, .session-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .session-table th {
+    background: var(--surface2);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .session-table tr:last-child td {
+    border-bottom: none;
+  }
+  .session-table tbody tr {
+    transition: var(--transition);
+  }
+  .session-table tbody tr:hover {
+    background: var(--surface2);
+  }
+</style>
+</head>
+<body class="teacher-page">
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🧠</div>
+    <div class="brand-text">
+      <span class="brand-name">Learn<span class="brand-accent">Adapt</span></span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="clockEl" class="clock">--:--:--</span>
+    <button class="btn-theme" id="themeToggle" onclick="toggleTheme()" title="Toggle dark/light mode">🌙</button>
+    <div class="user-badge">👤 Teacher: {{ username }}</div>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</header>
+
+<!-- Overview Metrics Section -->
+<section class="overview-section">
+  <div class="overview-card info">
+    <div class="ov-icon">🧑‍🎓</div>
+    <div class="ov-details">
+      <span class="ov-val" id="ovAssigned">0</span>
+      <span class="ov-label">Total Assigned Children</span>
+    </div>
+  </div>
+  <div class="overview-card primary">
+    <div class="ov-icon">⏱️</div>
+    <div class="ov-details">
+      <span class="ov-val" id="ovSessions">0</span>
+      <span class="ov-label">Total Sessions Played</span>
+    </div>
+  </div>
+  <div class="overview-card green">
+    <div class="ov-icon">📊</div>
+    <div class="ov-details">
+      <span class="ov-val" id="ovMastery">0%</span>
+      <span class="ov-label">Average Mastery</span>
+    </div>
+  </div>
+  <div class="overview-card amber">
+    <div class="ov-icon">🎯</div>
+    <div class="ov-details">
+      <span class="ov-val" id="ovAccuracy">0%</span>
+      <span class="ov-label">Average Accuracy</span>
+    </div>
+  </div>
+  <div class="overview-card purple">
+    <div class="ov-icon">🧠</div>
+    <div class="ov-details">
+      <span class="ov-val" id="ovQuestions">0</span>
+      <span class="ov-label">Total Questions Answered</span>
+    </div>
+  </div>
+</section>
+
+<main class="teacher-grid">
+  <!-- Left Side: Assignment Control -->
+  <section class="panel-left">
+    <div class="card-panel">
+      <h2>Assign Child</h2>
+      <p class="sub">Assign a student to your class directory using their Child ID.</p>
+      
+      <form id="assignForm" onsubmit="handleAssign(event)">
+        <div class="field">
+          <label for="childId">Child ID</label>
+          <input type="text" class="assign-input" id="childId" placeholder="e.g. ASD001" required pattern="^[a-zA-Z0-9]+$" autocomplete="off" autofocus/>
+        </div>
+        <button type="submit" class="btn-assign" id="submitBtn">Assign Student</button>
+      </form>
+      
+      <div class="msg err" id="errMsg"><span>⚠</span><span id="errTxt"></span></div>
+      <div class="msg ok" id="okMsg"><span>✓</span><span id="okTxt"></span></div>
+    </div>
+  </section>
+
+  <!-- Right Side: Children Directory -->
+  <section class="panel-right">
+    <div class="card-panel" style="min-height: 280px;">
+      <h2>My Assigned Students</h2>
+      <p class="sub">Click a student card below to open detailed analytics, session reports, and learning trends.</p>
+      
+      <div id="childrenContainer">
+        <!-- Filled dynamically -->
+        <div class="empty-state">
+          <div class="empty-state-icon">🧑‍🏫</div>
+          <div class="empty-state-text">No assigned children.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Child Detail Modal -->
+<div id="detailModal" class="modal-backdrop" style="display: none;" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-header-title">
+        <h2 id="modalChildName">Child Name</h2>
+        <span id="modalChildId" class="child-id-badge">ID</span>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    
+    <div class="modal-body">
+      <!-- Child Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-info">
+            <span class="stat-label">Overall Mastery</span>
+            <span class="stat-value" id="modalMastery">0%</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-info">
+            <span class="stat-label">Accuracy</span>
+            <span class="stat-value" id="modalAccuracy">0%</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-info">
+            <span class="stat-label">Sessions</span>
+            <span class="stat-value" id="modalSessions">0</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-info">
+            <span class="stat-label">Questions</span>
+            <span class="stat-value" id="modalQuestions">0</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-info">
+            <span class="stat-label">Streak</span>
+            <span class="stat-value" id="modalStreak">0</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Badges -->
+      <div class="modal-section">
+        <h3>Milestone Badges</h3>
+        <div id="modalBadges" class="badges-flex">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      
+      <!-- Topic Mastery Progress Bars -->
+      <div class="modal-section">
+        <h3>Topic Mastery Levels</h3>
+        <div class="topic-progress-wrapper">
+          <div class="topic-row">
+            <div class="topic-header">
+              <span>🎨 Colours</span>
+              <span id="pctColours">0%</span>
+            </div>
+            <div class="progress-track"><div id="barColours" class="progress-fill colours" style="width: 0%"></div></div>
+          </div>
+          <div class="topic-row">
+            <div class="topic-header">
+              <span>🔷 Shapes</span>
+              <span id="pctShapes">0%</span>
+            </div>
+            <div class="progress-track"><div id="barShapes" class="progress-fill shapes" style="width: 0%"></div></div>
+          </div>
+          <div class="topic-row">
+            <div class="topic-header">
+              <span>🤝 Social Recognition</span>
+              <span id="pctSocial">0%</span>
+            </div>
+            <div class="progress-track"><div id="barSocial" class="progress-fill social" style="width: 0%"></div></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Charts Section -->
+      <div class="modal-section">
+        <h3>Performance Charts</h3>
+        <div class="charts-container">
+          <div class="chart-box">
+            <span class="chart-box-title">Mastery Growth Over Time</span>
+            <div class="chart-canvas-wrapper">
+              <canvas id="masteryChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-box">
+            <span class="chart-box-title">Accuracy Trend</span>
+            <div class="chart-canvas-wrapper">
+              <canvas id="accuracyChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-box">
+            <span class="chart-box-title">Questions Completed Trend</span>
+            <div class="chart-canvas-wrapper">
+              <canvas id="questionsChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session History Table -->
+      <div class="modal-section">
+        <h3>Session History Logs</h3>
+        <div class="table-scroll">
+          <table class="session-table">
+            <thead>
+              <tr>
+                <th>Session Date</th>
+                <th>Duration</th>
+                <th>Questions Answered</th>
+                <th>Accuracy</th>
+                <th>Dominant Emotion</th>
+              </tr>
+            </thead>
+            <tbody id="sessionHistoryBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   Theme Toggle & Clock
+   ═══════════════════════════════════════════════════ */
+function toggleTheme() {
+  var html = document.documentElement;
+  var current = html.getAttribute('data-theme') || 'light';
+  var next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('asd-theme', next);
+  document.getElementById('themeToggle').textContent = next === 'dark' ? '☀️' : '🌙';
+  
+  // Re-draw charts to adapt to grid colors if modal is open
+  if (currentChildId) {
+    drawCharts();
+  }
+}
+(function loadTheme() {
+  var saved = localStorage.getItem('asd-theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  var btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+})();
+
+setInterval(() => {
+  document.getElementById('clockEl').textContent = new Date().toLocaleTimeString('en-IN');
+}, 1000);
+document.getElementById('clockEl').textContent = new Date().toLocaleTimeString('en-IN');
+
+/* ═══════════════════════════════════════════════════
+   Global Variables for Chart Instances
+   ═══════════════════════════════════════════════════ */
+let chartMastery = null;
+let chartAccuracy = null;
+let chartQuestions = null;
+let currentChildId = null;
+let currentChildSessions = [];
+
+/* ═══════════════════════════════════════════════════
+   Overview Analytics API
+   ═══════════════════════════════════════════════════ */
+function loadOverviewAnalytics() {
+  fetch('/api/teacher/analytics', { headers: { 'Accept': 'application/json' } })
+    .then(r => {
+      if (r.status === 401) { window.location.href = '/login'; return; }
+      return r.json();
+    })
+    .then(data => {
+      if (!data) return;
+      document.getElementById('ovAssigned').textContent = data.total_assigned_children || 0;
+      document.getElementById('ovSessions').textContent = data.total_sessions || 0;
+      document.getElementById('ovMastery').textContent = (data.average_mastery || 0) + '%';
+      document.getElementById('ovAccuracy').textContent = (data.average_accuracy || 0) + '%';
+      document.getElementById('ovQuestions').textContent = data.total_questions_answered || 0;
+    })
+    .catch(err => console.error('Error loading overview stats:', err));
+}
+
+/* ═══════════════════════════════════════════════════
+   Assignment & Children Directory API
+   ═══════════════════════════════════════════════════ */
+function handleAssign(e) {
+  e.preventDefault();
+  var btn = document.getElementById('submitBtn');
+  var eE = document.getElementById('errMsg'), eT = document.getElementById('errTxt');
+  var oE = document.getElementById('okMsg'), oT = document.getElementById('okTxt');
+  var childId = document.getElementById('childId').value.trim().toUpperCase();
+  
+  eE.classList.remove('show');
+  oE.classList.remove('show');
+  btn.disabled = true;
+  
+  fetch('/api/teacher/assign-child', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ child_id: childId })
+  })
+  .then(function(r) {
+    if (r.status === 401) { window.location.href = '/login'; return; }
+    return r.json().then(function(data) {
+      if (!r.ok) {
+        throw new Error(data.error || 'Assignment failed.');
+      }
+      return data;
+    });
+  })
+  .then(function(data) {
+    btn.disabled = false;
+    document.getElementById('childId').value = '';
+    oT.textContent = 'Child ' + (data.child_name || '') + ' assigned successfully!';
+    oE.classList.add('show');
+    loadChildren();
+    loadOverviewAnalytics();
+  })
+  .catch(function(err) {
+    btn.disabled = false;
+    eT.textContent = err.message || 'Could not connect to server.';
+    eE.classList.add('show');
+  });
+}
+
+function loadChildren() {
+  var container = document.getElementById('childrenContainer');
+  
+  fetch('/api/teacher/children', { headers: { 'Accept': 'application/json' } })
+  .then(function(r) {
+    if (r.status === 401) { window.location.href = '/login'; return; }
+    return r.json();
+  })
+  .then(function(data) {
+    if (!data || data.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">🧑‍🏫</div>
+          <div class="empty-state-text">No assigned children.</div>
+        </div>
+      `;
+      return;
+    }
+    
+    var html = '<div class="children-list">';
+    data.forEach(function(child) {
+      var dateStr = 'No sessions yet';
+      if (child.last_session_date) {
+        var date = new Date(child.last_session_date);
+        dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      }
+      
+      var sensClass = 'badge-sens-medium';
+      if (child.sensory_sensitivity === 'Low') sensClass = 'badge-sens-low';
+      else if (child.sensory_sensitivity === 'High') sensClass = 'badge-sens-high';
+      
+      html += `
+        <div class="child-card" onclick="openChildDetail('${child.child_id}', '${child.child_name}')">
+          <div class="child-card-header">
+            <span class="child-name">${child.child_name}</span>
+            <span class="child-id-badge">${child.child_id}</span>
+          </div>
+          <div class="child-detail-row">
+            <span class="detail-label">Mastery Level</span>
+            <span class="detail-val" style="color: var(--primary);">${child.current_mastery}%</span>
+          </div>
+          <div class="card-progress-bar">
+            <div class="card-progress-fill" style="width: ${child.current_mastery}%"></div>
+          </div>
+          <div class="child-detail-row" style="margin-top: 4px;">
+            <span class="detail-label">Accuracy</span>
+            <span class="detail-val" style="color: var(--green);">${child.accuracy}%</span>
+          </div>
+          <div class="child-detail-row">
+            <span class="detail-label">Questions Completed</span>
+            <span class="detail-val">${child.total_questions_answered}</span>
+          </div>
+          <div class="child-detail-row">
+            <span class="detail-label">Sensory Sensitivity</span>
+            <span class="badge ${sensClass}">${child.sensory_sensitivity}</span>
+          </div>
+          <div class="child-detail-row">
+            <span class="detail-label">Last Played</span>
+            <span class="detail-val" style="font-size: 11px; color: var(--text-secondary);">${dateStr}</span>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+  })
+  .catch(function(err) {
+    console.error('Error fetching children:', err);
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">⚠️</div>
+        <div class="empty-state-text" style="color: var(--red);">Could not load assigned students from server.</div>
+      </div>
+    `;
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   Child Detail Modal Logic
+   ═══════════════════════════════════════════════════ */
+function openChildDetail(childId, childName) {
+  currentChildId = childId;
+  
+  document.getElementById('modalChildName').textContent = childName;
+  document.getElementById('modalChildId').textContent = childId;
+  
+  // Set default loading values
+  document.getElementById('modalMastery').textContent = '--';
+  document.getElementById('modalAccuracy').textContent = '--';
+  document.getElementById('modalSessions').textContent = '--';
+  document.getElementById('modalQuestions').textContent = '--';
+  document.getElementById('modalStreak').textContent = '--';
+  
+  // Fetch detailed metrics
+  fetch('/api/teacher/child/' + childId, { headers: { 'Accept': 'application/json' } })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) throw new Error(data.error);
+      
+      document.getElementById('modalMastery').textContent = data.overall_mastery + '%';
+      document.getElementById('modalAccuracy').textContent = data.accuracy + '%';
+      document.getElementById('modalSessions').textContent = data.session_count;
+      document.getElementById('modalQuestions').textContent = data.questions_completed;
+      document.getElementById('modalStreak').textContent = data.current_streak;
+      
+      // Topic mastery
+      document.getElementById('pctColours').textContent = (data.topic_mastery.Colours || 0) + '%';
+      document.getElementById('barColours').style.width = (data.topic_mastery.Colours || 0) + '%';
+      
+      document.getElementById('pctShapes').textContent = (data.topic_mastery.Shapes || 0) + '%';
+      document.getElementById('barShapes').style.width = (data.topic_mastery.Shapes || 0) + '%';
+      
+      document.getElementById('pctSocial').textContent = (data.topic_mastery["Social Recognition"] || 0) + '%';
+      document.getElementById('barSocial').style.width = (data.topic_mastery["Social Recognition"] || 0) + '%';
+      
+      // Badges
+      const badgesContainer = document.getElementById('modalBadges');
+      badgesContainer.innerHTML = '';
+      if (!data.badges || data.badges.length === 0) {
+        badgesContainer.innerHTML = '<span class="no-badges">No badges earned yet.</span>';
+      } else {
+        data.badges.forEach(b => {
+          const badgeEl = document.createElement('div');
+          badgeEl.className = 'badge-item ' + b.class;
+          badgeEl.innerHTML = `<span class="badge-icon">${b.icon}</span><span>${b.name} (${b.desc})</span>`;
+          badgesContainer.appendChild(badgeEl);
+        });
+      }
+    })
+    .catch(err => console.error('Error fetching child details:', err));
+    
+  // Fetch session history
+  fetch('/api/teacher/sessions/' + childId, { headers: { 'Accept': 'application/json' } })
+    .then(r => r.json())
+    .then(sessions => {
+      currentChildSessions = sessions || [];
+      
+      // Populate session history table
+      const tbody = document.getElementById('sessionHistoryBody');
+      tbody.innerHTML = '';
+      
+      if (currentChildSessions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--muted);">No session records found.</td></tr>';
+      } else {
+        currentChildSessions.forEach(s => {
+          const date = new Date(s.session_date);
+          const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+          const durationStr = formatDuration(s.duration);
+          
+          const emojis = { Happy: '😊', Neutral: '😐', Sad: '😢', Angry: '😠' };
+          const emoEmoji = emojis[s.dominant_emotion] || '😐';
+          
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${dateStr}</td>
+            <td>${durationStr}</td>
+            <td>${s.questions_answered}</td>
+            <td style="font-weight:600; color: ${s.accuracy >= 75 ? 'var(--green)' : s.accuracy >= 50 ? 'var(--amber)' : 'var(--red)'}">${s.accuracy}%</td>
+            <td>${emoEmoji} ${s.dominant_emotion}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+      
+      // Render the trends charts
+      drawCharts();
+    })
+    .catch(err => console.error('Error fetching child sessions:', err));
+    
+  // Open modal
+  document.getElementById('detailModal').style.display = 'flex';
+}
+
+function formatDuration(secs) {
+  if (!secs) return '0s';
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+function drawCharts() {
+  // Chronological order (API returns desc, we reverse it to asc)
+  const sortedSessions = [...currentChildSessions].reverse();
+  
+  const labels = sortedSessions.map((s, idx) => 'Session ' + (idx + 1));
+  const masteryData = sortedSessions.map(s => s.overall_mastery);
+  const accuracyData = sortedSessions.map(s => s.accuracy);
+  const questionsData = sortedSessions.map(s => s.questions_answered);
+  
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const labelColor = isDark ? '#A0A3BD' : '#636E72';
+  const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
+  
+  // Destroy existing charts
+  if (chartMastery) chartMastery.destroy();
+  if (chartAccuracy) chartAccuracy.destroy();
+  if (chartQuestions) chartQuestions.destroy();
+  
+  // Mastery Chart
+  const ctxMastery = document.getElementById('masteryChart').getContext('2d');
+  chartMastery = new Chart(ctxMastery, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Overall Mastery Growth (%)',
+        data: masteryData,
+        borderColor: '#7CB9E8',
+        backgroundColor: 'rgba(124,185,232,0.1)',
+        fill: true,
+        tension: 0.3,
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#5A9FD4'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: labelColor, font: { family: 'Poppins', size: 10 } } },
+        y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: labelColor, font: { family: 'Poppins', size: 10 } } }
+      }
+    }
+  });
+  
+  // Accuracy Chart
+  const ctxAccuracy = document.getElementById('accuracyChart').getContext('2d');
+  chartAccuracy = new Chart(ctxAccuracy, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Accuracy Trend (%)',
+        data: accuracyData,
+        borderColor: '#4CAF7D',
+        backgroundColor: 'rgba(76,175,125,0.1)',
+        fill: true,
+        tension: 0.3,
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#4CAF7D'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: labelColor, font: { family: 'Poppins', size: 10 } } },
+        y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: labelColor, font: { family: 'Poppins', size: 10 } } }
+      }
+    }
+  });
+  
+  // Questions Completed Chart
+  const ctxQuestions = document.getElementById('questionsChart').getContext('2d');
+  chartQuestions = new Chart(ctxQuestions, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Questions Answered',
+        data: questionsData,
+        backgroundColor: '#B19CD9',
+        borderRadius: 4,
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: labelColor, font: { family: 'Poppins', size: 10 } } },
+        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0, color: labelColor, font: { family: 'Poppins', size: 10 } } }
+      }
+    }
+  });
+}
+
+function closeModal() {
+  document.getElementById('detailModal').style.display = 'none';
+  currentChildId = null;
+  currentChildSessions = [];
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target.id === 'detailModal') {
+    closeModal();
+  }
+}
+
+// Initial fetch on page load
+loadOverviewAnalytics();
+loadChildren();
+</script>
+</body>
+</html>

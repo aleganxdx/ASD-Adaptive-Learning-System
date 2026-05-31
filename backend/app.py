@@ -1,0 +1,1265 @@
+"""
+ASD Adaptive Learning System — Flask Application
+==================================================
+Lean entry point: defines routes and starts the server.
+All ML logic lives in emotion_engine.py.
+All camera/pipeline logic lives in camera.py.
+"""
+
+from flask import Flask, render_template, jsonify, session, redirect, url_for, request
+import threading
+import os
+from flask_sqlalchemy import SQLAlchemy
+from flask_bcrypt import Bcrypt
+
+# Import emotion and content mappings for full state reset
+from config import EMOTION_EMOJI, CONTENT_MAP
+
+# ── Config — single source of truth for all constants ─────────────────────────
+from config import SECRET_KEY
+
+# ── Question Engine ───────────────────────────────────────────────────────────
+from question_engine import (
+    init_question_engine, seed_questions,
+    select_next_question, update_bkt, calculate_reward,
+)
+
+# ── Camera / ML pipeline (imported from new modules) ─────────────────────────
+from camera import (
+    get_lock, get_state,
+    start_camera_pipeline, session_timer,
+)
+
+# ── App ───────────────────────────────────────────────────────────────────────
+app = Flask(__name__, template_folder="../templates", static_folder="../static")
+
+# ── Auth / DB config ──────────────────────────────────────────────────────────
+app.config["SECRET_KEY"]                  = SECRET_KEY
+app.config["SQLALCHEMY_DATABASE_URI"]     = "sqlite:///" + os.path.join(
+    os.path.abspath(os.path.dirname(__file__)), "..", "users.db"
+)
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db     = SQLAlchemy(app)
+bcrypt = Bcrypt(app)
+
+from auth import init_auth, login_required
+User = init_auth(app, db, bcrypt)
+
+# Grab references to shared lock and state from camera module
+_lock = get_lock()
+state = get_state()
+
+
+# ── Flask routes ───────────────────────────────────────────────────────────────
+
+@app.route("/")
+@app.route("/dashboard")
+@login_required
+def index():
+    from auth import User
+    user = db.session.get(User, session.get("user_id"))
+    if not user:
+        return redirect(url_for("auth.logout"))
+
+    if user.role == "parent":
+        return redirect(url_for("parent_dashboard"))
+    elif user.role == "teacher":
+        return redirect(url_for("teacher_dashboard"))
+
+    username = session.get("username", "User")
+    return render_template("index.html", username=username)
+
+
+@app.route("/start_camera")
+@login_required
+def start_camera():
+    from datetime import datetime
+    session["served_question_ids"] = []
+    session.modified = True
+    with _lock:
+        if state["camera_running"]:
+            return jsonify({"status": "already running"})
+        state.update({
+            "camera_running": True,
+            "session_seconds": 0,
+            "engaged_frames": 0,
+            "total_frames": 0,
+            "alerts": 0,
+            "history": [],
+            "fps": 0.0,
+            "session_start_time": datetime.utcnow(),
+            "attention_scores": [],
+            "emotion_counts": {"Happy": 0, "Neutral": 0, "Sad": 0, "Angry": 0},
+            # Reset dynamic metrics
+            "face_detected": False,
+            "emotion": "Neutral",
+            "emoji": EMOTION_EMOJI.get("Neutral", "😐"),
+            "confidence": 0.0,
+            "voice_emotion": "Neutral",
+            "voice_confidence": 0.0,
+            "fused_emotion": "Neutral",
+            "fused_emoji": "😐",
+            "attention": 0,
+            "engagement": "disengaged",
+            "content": CONTENT_MAP["Neutral"],
+            "frame_b64": None,
+            "points": 0,
+            "streak": 0,
+            "mastery": 0,
+            "difficulty": "Easy",
+        })
+    threading.Thread(target=start_camera_pipeline, daemon=True).start()
+    threading.Thread(target=session_timer, daemon=True).start()
+    return jsonify({"status": "camera started"})
+
+
+@app.route("/stop_camera")
+@login_required
+def stop_camera():
+    from datetime import datetime
+    from auth import LearningSession
+    from question_engine import QuestionAttempt, ChildMastery
+
+    with _lock:
+        if not state["camera_running"]:
+            return jsonify({"status": "camera stopped"})
+        
+        state["camera_running"] = False
+        duration = state.get("session_seconds", 0)
+        start_time = state.get("session_start_time", datetime.utcnow())
+        
+        # Calculate dominant emotion
+        emotion_counts = state.get("emotion_counts", {"Happy": 0, "Neutral": 0, "Sad": 0, "Angry": 0})
+        dominant_emotion = max(emotion_counts, key=emotion_counts.get) if any(emotion_counts.values()) else "Neutral"
+        
+        # Calculate average attention
+        attn_list = state.get("attention_scores", [])
+        avg_attention = round(sum(attn_list) / len(attn_list)) if attn_list else 0
+
+    child_id = session.get("child_id")
+    if child_id:
+        # Query question attempts made since session start
+        attempts = QuestionAttempt.query.filter(
+            QuestionAttempt.child_id == child_id,
+            QuestionAttempt.timestamp >= start_time
+        ).all()
+        
+        questions_answered = len(attempts)
+        correct_answers = sum(1 for a in attempts if a.is_correct)
+        accuracy = round((correct_answers / questions_answered) * 100, 1) if questions_answered > 0 else 0.0
+        
+        # Query overall mastery
+        all_mastery = ChildMastery.query.filter_by(child_id=child_id).all()
+        if all_mastery:
+            avg_mastery = sum(m.p_know for m in all_mastery) / len(all_mastery)
+            overall_mastery = round(avg_mastery * 100)
+        else:
+            overall_mastery = 0
+            
+        # Create session record
+        ls = LearningSession(
+            child_id=child_id,
+            session_date=start_time,
+            duration=duration,
+            questions_answered=questions_answered,
+            correct_answers=correct_answers,
+            accuracy=accuracy,
+            dominant_emotion=dominant_emotion,
+            average_attention=avg_attention,
+            overall_mastery=overall_mastery
+        )
+        db.session.add(ls)
+        db.session.commit()
+        print(f"[INFO] Saved LearningSession: child_id={child_id}, duration={duration}s, questions={questions_answered}, accuracy={accuracy}%, dominant_emotion={dominant_emotion}")
+
+    return jsonify({"status": "camera stopped"})
+
+
+@app.route("/get_state")
+@login_required
+def get_state_route():
+    with _lock:
+        total   = state["total_frames"]
+        engaged = state["engaged_frames"]
+        eng_pct = round(engaged / total * 100) if total > 0 else 0
+        secs    = state["session_seconds"]
+        return jsonify({
+            "camera_running":  state["camera_running"],
+            "face_detected":   state["face_detected"],
+            "emotion":         state["emotion"],
+            "emoji":           state["emoji"],
+            "confidence":      round(state["confidence"]),
+            "voice_emotion":   state["voice_emotion"],
+            "voice_confidence": round(state["voice_confidence"]),
+            "fused_emotion":   state["fused_emotion"],
+            "fused_emoji":     state["fused_emoji"],
+            "attention":       state["attention"],
+            "engagement":      state["engagement"],
+            "content":         state["content"],
+            "session_time":    f"{secs//60:02d}:{secs%60:02d}",
+            "session_seconds": secs,
+            "engaged_pct":     eng_pct,
+            "total_frames":    total,
+            "alerts":          state["alerts"],
+            "fps":             state["fps"],
+            "history":         state["history"][-20:],
+            "frame_b64":       state["frame_b64"],
+            "points":          state["points"],
+            "streak":          state["streak"],
+            "mastery":         state["mastery"],
+            "difficulty":      state["difficulty"],
+        })
+
+
+@app.route("/api/voice-emotion", methods=["POST"])
+@login_required
+def handle_voice_emotion():
+    import tempfile
+    from voice_engine import predict_voice_emotion
+    from auth import EmotionLog
+    from config import EMOTION_EMOJI
+
+    if "audio" not in request.files:
+        return jsonify({"success": False, "error": "No audio file provided"}), 400
+
+    audio_file = request.files["audio"]
+    if audio_file.filename == "":
+        return jsonify({"success": False, "error": "No selected file"}), 400
+
+    temp_dir = tempfile.gettempdir()
+    temp_path = os.path.join(temp_dir, "uploaded_voice.wav")
+    try:
+        audio_file.save(temp_path)
+        
+        with _lock:
+            face_emo = state.get("emotion", "Neutral")
+            face_conf = state.get("confidence", 0.0) / 100.0
+            
+        pred = predict_voice_emotion(temp_path, face_emotion=face_emo)
+        voice_emo = pred["emotion"]
+        voice_conf = pred["confidence"]
+        
+        f_emo = face_emo.capitalize() if face_emo else "Neutral"
+        v_emo = voice_emo.capitalize() if voice_emo else "Neutral"
+        
+        if f_emo == v_emo:
+            fused_emo = f_emo
+        elif f_emo == "Neutral":
+            fused_emo = v_emo
+        elif v_emo == "Neutral":
+            fused_emo = f_emo
+        else:
+            fused_emo = f_emo if face_conf >= voice_conf else v_emo
+            
+        fused_emoji = EMOTION_EMOJI.get(fused_emo, "😐")
+        
+        with _lock:
+            state["voice_emotion"] = v_emo
+            state["voice_confidence"] = voice_conf * 100.0
+            state["fused_emotion"] = fused_emo
+            state["fused_emoji"] = fused_emoji
+            
+        child_id = session.get("child_id")
+        if child_id:
+            try:
+                log = EmotionLog(
+                    child_id=child_id,
+                    face_emotion=f_emo,
+                    face_confidence=round(face_conf * 100, 1),
+                    voice_emotion=v_emo,
+                    voice_confidence=round(voice_conf * 100, 1),
+                    fused_emotion=fused_emo
+                )
+                db.session.add(log)
+                db.session.commit()
+            except Exception as e:
+                print(f"[WARNING] Failed to save EmotionLog to DB: {e}")
+                db.session.rollback()
+                
+        return jsonify({
+            "success": True,
+            "voice_emotion": v_emo,
+            "voice_confidence": round(voice_conf * 100, 1),
+            "face_emotion": f_emo,
+            "face_confidence": round(face_conf * 100, 1),
+            "fused_emotion": fused_emo,
+            "fused_emoji": fused_emoji
+        })
+    except Exception as e:
+        print(f"[ERROR] In /api/voice-emotion endpoint: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+    finally:
+        try:
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+        except Exception:
+            pass
+
+
+@app.route("/add_points", methods=["POST"])
+@login_required
+def add_points():
+    with _lock:
+        state["points"] += 10
+        state["streak"] += 1
+        state["mastery"] = min(100, state["mastery"] + 5)
+        points = state["points"]
+        streak = state["streak"]
+        mastery = state["mastery"]
+    return jsonify({
+        "status": "success",
+        "points": points,
+        "streak": streak,
+        "mastery": mastery
+    })
+
+
+@app.route("/reset_streak", methods=["POST"])
+@login_required
+def reset_streak_route():
+    with _lock:
+        state["streak"] = 0
+    return jsonify({"status": "success"})
+
+
+@app.route("/get_frame")
+@login_required
+def get_frame():
+    with _lock:
+        return jsonify({"frame": state["frame_b64"]})
+
+
+# ── Page Routes for Dashboards ──────────────────────────────────────────────────
+
+@app.route("/parent/dashboard")
+@login_required
+def parent_dashboard():
+    from auth import User
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "parent":
+        return redirect("/")
+    return render_template("parent_dashboard.html", username=user.username)
+
+
+@app.route("/teacher/dashboard")
+@login_required
+def teacher_dashboard():
+    from auth import User
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return redirect("/")
+    return render_template("teacher_dashboard.html", username=user.username)
+
+
+# ── Relationship APIs ──────────────────────────────────────────────────────────
+
+@app.route("/api/parent/link-child", methods=["POST"])
+@login_required
+def parent_link_child():
+    from auth import User, ChildProfile, ParentChildMap
+    
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "parent":
+        return jsonify({"error": "Unauthorized. Only parents can link children."}), 403
+
+    data = request.get_json(silent=True)
+    if not data or "child_id" not in data:
+        return jsonify({"error": "Child ID is required."}), 400
+
+    child_id = data["child_id"].strip().upper()
+
+    child = ChildProfile.query.filter_by(child_id=child_id).first()
+    if not child:
+        return jsonify({"error": f"Child with ID {child_id} does not exist."}), 404
+
+    existing = ParentChildMap.query.filter_by(parent_user_id=user.id, child_id=child_id).first()
+    if existing:
+        return jsonify({"message": "Child already linked to this parent."}), 200
+
+    link = ParentChildMap(parent_user_id=user.id, child_id=child_id)
+    db.session.add(link)
+    db.session.commit()
+
+    return jsonify({"message": "Child linked successfully", "child_name": child.child_name}), 200
+
+
+@app.route("/api/teacher/assign-child", methods=["POST"])
+@login_required
+def teacher_assign_child():
+    from auth import User, ChildProfile, TeacherChildMap
+
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return jsonify({"error": "Unauthorized. Only teachers can assign children."}), 403
+
+    data = request.get_json(silent=True)
+    if not data or "child_id" not in data:
+        return jsonify({"error": "Child ID is required."}), 400
+
+    child_id = data["child_id"].strip().upper()
+
+    child = ChildProfile.query.filter_by(child_id=child_id).first()
+    if not child:
+        return jsonify({"error": f"Child with ID {child_id} does not exist."}), 404
+
+    existing = TeacherChildMap.query.filter_by(teacher_user_id=user.id, child_id=child_id).first()
+    if existing:
+        return jsonify({"message": "Child already assigned to this teacher."}), 200
+
+    assignment = TeacherChildMap(teacher_user_id=user.id, child_id=child_id)
+    db.session.add(assignment)
+    db.session.commit()
+
+    return jsonify({"message": "Child assigned successfully", "child_name": child.child_name}), 200
+
+
+@app.route("/api/child/profile/<child_id>", methods=["GET"])
+@login_required
+def get_child_profile(child_id):
+    from auth import ChildProfile
+    
+    child_id = child_id.strip().upper()
+    child = ChildProfile.query.filter_by(child_id=child_id).first()
+    if not child:
+        return jsonify({"error": f"Child with ID {child_id} not found."}), 404
+        
+    return jsonify(child.to_dict()), 200
+
+
+@app.route("/api/parent/children", methods=["GET"])
+@login_required
+def get_parent_children():
+    from auth import User, ChildProfile, ParentChildMap
+
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "parent":
+        return jsonify({"error": "Unauthorized. Only parents can view linked children."}), 403
+
+    linked_children = db.session.query(ChildProfile, ParentChildMap.linked_at).\
+        join(ParentChildMap, ChildProfile.child_id == ParentChildMap.child_id).\
+        filter(ParentChildMap.parent_user_id == user.id).all()
+
+    result = []
+    for child, linked_at in linked_children:
+        child_dict = child.to_dict()
+        child_dict["linked_at"] = linked_at.isoformat() if linked_at else None
+        result.append(child_dict)
+
+    return jsonify(result), 200
+
+
+@app.route("/api/teacher/children", methods=["GET"])
+@login_required
+def get_teacher_children():
+    from auth import User, ChildProfile, TeacherChildMap, LearningSession
+    from question_engine import QuestionAttempt, ChildMastery
+    
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return jsonify({"error": "Unauthorized. Only teachers can view assigned children."}), 403
+
+    assigned_children = db.session.query(ChildProfile, TeacherChildMap.assigned_at).\
+        join(TeacherChildMap, ChildProfile.child_id == TeacherChildMap.child_id).\
+        filter(TeacherChildMap.teacher_user_id == user.id).all()
+
+    result = []
+    for child, assigned_at in assigned_children:
+        child_id = child.child_id
+        
+        # Calculate Mastery: average of ChildMastery.p_know
+        mastery_records = ChildMastery.query.filter_by(child_id=child_id).all()
+        if mastery_records:
+            avg_mastery = sum(m.p_know for m in mastery_records) / len(mastery_records)
+            current_mastery = round(avg_mastery * 100)
+        else:
+            current_mastery = 0
+            
+        # Calculate Accuracy and Questions Completed
+        total_attempts = QuestionAttempt.query.filter_by(child_id=child_id).count()
+        correct_attempts = QuestionAttempt.query.filter_by(child_id=child_id, is_correct=True).count()
+        accuracy = round((correct_attempts / total_attempts) * 100, 1) if total_attempts > 0 else 0
+        
+        # Get Last Session Date
+        last_session = LearningSession.query.filter_by(child_id=child_id).\
+            order_by(LearningSession.session_date.desc()).first()
+        last_session_date = last_session.session_date.isoformat() if last_session else None
+        
+        child_dict = {
+            "child_id": child.child_id,
+            "child_name": child.child_name,
+            "age": child.age,
+            "sensory_sensitivity": child.sensory_sensitivity,
+            "preferred_modality": child.preferred_modality,
+            "assigned_at": assigned_at.isoformat() if assigned_at else None,
+            "current_mastery": current_mastery,
+            "accuracy": accuracy,
+            "last_session_date": last_session_date,
+            "total_questions_answered": total_attempts
+        }
+        result.append(child_dict)
+
+    return jsonify(result), 200
+
+
+@app.route("/api/teacher/child/<child_id>", methods=["GET"])
+@login_required
+def get_teacher_child_detail(child_id):
+    from auth import User, ChildProfile, TeacherChildMap, LearningSession
+    from question_engine import QuestionAttempt, ChildMastery
+    
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return jsonify({"error": "Unauthorized"}), 403
+
+    child_id = child_id.strip().upper()
+    
+    # Verify child is assigned to this teacher
+    assignment = TeacherChildMap.query.filter_by(teacher_user_id=user.id, child_id=child_id).first()
+    if not assignment:
+        return jsonify({"error": "Unauthorized or child not assigned to you."}), 403
+
+    child = ChildProfile.query.filter_by(child_id=child_id).first()
+    if not child:
+        return jsonify({"error": "Child profile not found."}), 404
+
+    # Calculate metrics
+    mastery_records = ChildMastery.query.filter_by(child_id=child_id).all()
+    if mastery_records:
+        avg_mastery = sum(m.p_know for m in mastery_records) / len(mastery_records)
+        overall_mastery = round(avg_mastery * 100)
+    else:
+        overall_mastery = 0
+
+    total_attempts = QuestionAttempt.query.filter_by(child_id=child_id).count()
+    correct_attempts = QuestionAttempt.query.filter_by(child_id=child_id, is_correct=True).count()
+    accuracy = round((correct_attempts / total_attempts) * 100, 1) if total_attempts > 0 else 0
+
+    session_count = LearningSession.query.filter_by(child_id=child_id).count()
+    
+    # Current streak
+    attempts_sorted = QuestionAttempt.query.filter_by(child_id=child_id).order_by(QuestionAttempt.timestamp.desc()).all()
+    streak = 0
+    for a in attempts_sorted:
+        if a.is_correct:
+            streak += 1
+        else:
+            break
+
+    # Topic Mastery progress bars
+    topic_mastery = {
+        "Colours": 0,
+        "Shapes": 0,
+        "Social Recognition": 0
+    }
+    for m in mastery_records:
+        if m.topic in topic_mastery:
+            topic_mastery[m.topic] = round(m.p_know * 100)
+
+    # Badges
+    correct_count = QuestionAttempt.query.filter_by(child_id=child_id, is_correct=True).count()
+    points = correct_count * 10
+    
+    # Max streak for badges
+    max_streak = 0
+    curr_streak = 0
+    for a in reversed(attempts_sorted): # reverse so it's chronologically ascending
+        if a.is_correct:
+            curr_streak += 1
+            if curr_streak > max_streak:
+                max_streak = curr_streak
+        else:
+            curr_streak = 0
+            
+    badges = []
+    if points >= 50:
+        badges.append({"name": "Bronze Focus", "desc": "Reached 50 XP!", "icon": "🥉", "class": "bronze"})
+    if points >= 100:
+        badges.append({"name": "Silver Focus", "desc": "Reached 100 XP!", "icon": "🥈", "class": "silver"})
+    if points >= 200:
+        badges.append({"name": "Gold Focus", "desc": "Reached 200 XP!", "icon": "🥇", "class": "gold"})
+    if max_streak >= 5:
+        badges.append({"name": "Streak Master", "desc": "5 correct answers in a row!", "icon": "🔥", "class": "streak-master"})
+        
+    has_high_attention_session = LearningSession.query.filter(
+        LearningSession.child_id == child_id,
+        LearningSession.average_attention >= 80
+    ).first()
+    if has_high_attention_session:
+        badges.append({"name": "Attention Guru", "desc": "Maintained attention above 80%!", "icon": "👑", "class": "attention-guru"})
+
+    return jsonify({
+        "child_id": child.child_id,
+        "child_name": child.child_name,
+        "age": child.age,
+        "sensory_sensitivity": child.sensory_sensitivity,
+        "preferred_modality": child.preferred_modality,
+        "overall_mastery": overall_mastery,
+        "accuracy": accuracy,
+        "session_count": session_count,
+        "questions_completed": total_attempts,
+        "current_streak": streak,
+        "topic_mastery": topic_mastery,
+        "badges": badges
+    }), 200
+
+
+@app.route("/api/teacher/analytics", methods=["GET"])
+@login_required
+def get_teacher_analytics():
+    from auth import User, TeacherChildMap, LearningSession
+    from question_engine import QuestionAttempt, ChildMastery
+    
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return jsonify({"error": "Unauthorized"}), 403
+        
+    # Get assigned children IDs
+    assigned_mappings = TeacherChildMap.query.filter_by(teacher_user_id=user.id).all()
+    child_ids = [m.child_id for m in assigned_mappings]
+    
+    if not child_ids:
+        return jsonify({
+            "total_assigned_children": 0,
+            "total_sessions": 0,
+            "average_mastery": 0,
+            "average_accuracy": 0,
+            "total_questions_answered": 0
+        }), 200
+        
+    total_assigned_children = len(child_ids)
+    
+    # Total sessions
+    total_sessions = LearningSession.query.filter(LearningSession.child_id.in_(child_ids)).count()
+    
+    # Total questions answered (attempts)
+    total_questions_answered = QuestionAttempt.query.filter(QuestionAttempt.child_id.in_(child_ids)).count()
+    
+    # Average accuracy
+    correct_questions = QuestionAttempt.query.filter(
+        QuestionAttempt.child_id.in_(child_ids),
+        QuestionAttempt.is_correct == True
+    ).count()
+    
+    average_accuracy = round((correct_questions / total_questions_answered) * 100, 1) if total_questions_answered > 0 else 0
+    
+    # Average mastery (average of all p_know records for these children)
+    mastery_records = ChildMastery.query.filter(ChildMastery.child_id.in_(child_ids)).all()
+    if mastery_records:
+        average_mastery = round((sum(r.p_know for r in mastery_records) / len(mastery_records)) * 100, 1)
+    else:
+        average_mastery = 0.0
+        
+    return jsonify({
+        "total_assigned_children": total_assigned_children,
+        "total_sessions": total_sessions,
+        "average_mastery": average_mastery,
+        "average_accuracy": average_accuracy,
+        "total_questions_answered": total_questions_answered
+    }), 200
+
+
+@app.route("/api/teacher/sessions/<child_id>", methods=["GET"])
+@login_required
+def get_teacher_child_sessions(child_id):
+    from auth import User, TeacherChildMap, LearningSession
+    
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return jsonify({"error": "Unauthorized"}), 403
+
+    child_id = child_id.strip().upper()
+    
+    # Verify child is assigned to this teacher
+    assignment = TeacherChildMap.query.filter_by(teacher_user_id=user.id, child_id=child_id).first()
+    if not assignment:
+        return jsonify({"error": "Unauthorized or child not assigned to you."}), 403
+
+    sessions = LearningSession.query.filter_by(child_id=child_id).order_by(LearningSession.session_date.desc()).all()
+    
+    return jsonify([s.to_dict() for s in sessions]), 200
+
+
+# ── Parent Dashboard APIs ───────────────────────────────────────────────────
+
+@app.route("/api/parent/child/<child_id>", methods=["GET"])
+@login_required
+def get_parent_child_detail(child_id):
+    from auth import User, ChildProfile, ParentChildMap
+    
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "parent":
+        return jsonify({"error": "Unauthorized. Only parents can access child details."}), 403
+
+    child_id = child_id.strip().upper()
+    
+    # Verify child is linked to this parent
+    link = ParentChildMap.query.filter_by(parent_user_id=user.id, child_id=child_id).first()
+    if not link:
+        return jsonify({"error": "Unauthorized or child not linked to you."}), 403
+
+    child = ChildProfile.query.filter_by(child_id=child_id).first()
+    if not child:
+        return jsonify({"error": "Child profile not found."}), 404
+
+    return jsonify(child.to_dict()), 200
+
+
+@app.route("/api/parent/progress/<child_id>", methods=["GET"])
+@login_required
+def get_parent_child_progress(child_id):
+    from auth import User, ParentChildMap, LearningSession
+    from question_engine import QuestionAttempt, ChildMastery
+    
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "parent":
+        return jsonify({"error": "Unauthorized"}), 403
+
+    child_id = child_id.strip().upper()
+    
+    # Verify child is linked to this parent
+    link = ParentChildMap.query.filter_by(parent_user_id=user.id, child_id=child_id).first()
+    if not link:
+        return jsonify({"error": "Unauthorized or child not linked to you."}), 403
+
+    # Calculate metrics
+    mastery_records = ChildMastery.query.filter_by(child_id=child_id).all()
+    
+    colours_mastery = 0
+    shapes_mastery = 0
+    social_mastery = 0
+    
+    for m in mastery_records:
+        if m.topic == "Colours":
+            colours_mastery = round(m.p_know * 100)
+        elif m.topic == "Shapes":
+            shapes_mastery = round(m.p_know * 100)
+        elif m.topic == "Social Recognition":
+            social_mastery = round(m.p_know * 100)
+            
+    if mastery_records:
+        avg_mastery = sum(m.p_know for m in mastery_records) / len(mastery_records)
+        overall_mastery = round(avg_mastery * 100)
+    else:
+        overall_mastery = 0
+
+    total_attempts = QuestionAttempt.query.filter_by(child_id=child_id).count()
+    correct_attempts = QuestionAttempt.query.filter_by(child_id=child_id, is_correct=True).count()
+    accuracy = round((correct_attempts / total_attempts) * 100, 1) if total_attempts > 0 else 0
+
+    session_count = LearningSession.query.filter_by(child_id=child_id).count()
+    
+    # Current streak
+    attempts_sorted = QuestionAttempt.query.filter_by(child_id=child_id).order_by(QuestionAttempt.timestamp.desc()).all()
+    streak = 0
+    for a in attempts_sorted:
+        if a.is_correct:
+            streak += 1
+        else:
+            break
+
+    # Generate Learning Insights
+    insights = []
+    strongest_topic = None
+    strongest_val = -1
+    weakest_topic = None
+    weakest_val = 200
+    
+    topic_vals = [("Colours", colours_mastery), ("Shapes", shapes_mastery), ("Social Recognition", social_mastery)]
+    for topic, val in topic_vals:
+        if val > strongest_val:
+            strongest_val = val
+            strongest_topic = topic
+        if val < weakest_val:
+            weakest_val = val
+            weakest_topic = topic
+            
+    if strongest_topic and strongest_val >= 70:
+        insights.append(f"Your child is performing strongly in {strongest_topic}. 🌟")
+    else:
+        insights.append("Your child is making steady progress across all learning areas. 📈")
+        
+    if weakest_topic and weakest_val < 60:
+        insights.append(f"{weakest_topic} activities may need more practice. 🧩")
+    else:
+        insights.append("Your child is showing wonderful mastery across all active topics. 🏆")
+        
+    # Check sessions attention trend
+    recent_sessions = LearningSession.query.filter_by(child_id=child_id).order_by(LearningSession.session_date.desc()).limit(5).all()
+    if len(recent_sessions) >= 3:
+        avg_attn = sum(s.average_attention for s in recent_sessions) / len(recent_sessions)
+        if avg_attn >= 75:
+            insights.append("Engagement has improved over recent sessions. 🧠")
+        else:
+            insights.append("Your child is maintaining good focus and interest during play. 👀")
+    else:
+        insights.append("Start more play sessions to unlock deeper focus and learning insights! ⏱️")
+
+    return jsonify({
+        "child_id": child_id,
+        "overall_mastery": overall_mastery,
+        "accuracy": accuracy,
+        "session_count": session_count,
+        "questions_completed": total_attempts,
+        "current_streak": streak,
+        "topic_progress": {
+            "Colours": colours_mastery,
+            "Shapes": shapes_mastery,
+            "Social Recognition": social_mastery
+        },
+        "insights": insights
+    }), 200
+
+
+@app.route("/api/parent/sessions/<child_id>", methods=["GET"])
+@login_required
+def get_parent_child_sessions(child_id):
+    from auth import User, ParentChildMap, LearningSession
+    
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "parent":
+        return jsonify({"error": "Unauthorized"}), 403
+
+    child_id = child_id.strip().upper()
+    
+    # Verify child is linked to this parent
+    link = ParentChildMap.query.filter_by(parent_user_id=user.id, child_id=child_id).first()
+    if not link:
+        return jsonify({"error": "Unauthorized or child not linked to you."}), 403
+
+    sessions = LearningSession.query.filter_by(child_id=child_id).order_by(LearningSession.session_date.desc()).all()
+    
+    return jsonify([s.to_dict() for s in sessions]), 200
+
+
+@app.route("/api/parent/badges/<child_id>", methods=["GET"])
+@login_required
+def get_parent_child_badges(child_id):
+    from auth import User, ParentChildMap, LearningSession
+    from question_engine import QuestionAttempt
+    from datetime import datetime
+    
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "parent":
+        return jsonify({"error": "Unauthorized"}), 403
+
+    child_id = child_id.strip().upper()
+    
+    # Verify child is linked to this parent
+    link = ParentChildMap.query.filter_by(parent_user_id=user.id, child_id=child_id).first()
+    if not link:
+        return jsonify({"error": "Unauthorized or child not linked to you."}), 403
+
+    # Calculate badges
+    correct_count = QuestionAttempt.query.filter_by(child_id=child_id, is_correct=True).count()
+    points = correct_count * 10
+    
+    attempts_sorted = QuestionAttempt.query.filter_by(child_id=child_id).order_by(QuestionAttempt.timestamp.desc()).all()
+    
+    # Max streak
+    max_streak = 0
+    curr_streak = 0
+    for a in reversed(attempts_sorted):
+        if a.is_correct:
+            curr_streak += 1
+            if curr_streak > max_streak:
+                max_streak = curr_streak
+        else:
+            curr_streak = 0
+
+    badges = []
+    # First Session Completed
+    first_session = LearningSession.query.filter_by(child_id=child_id).order_by(LearningSession.session_date.asc()).first()
+    if first_session:
+        badges.append({
+            "name": "First Session Completed",
+            "desc": "Completed the very first learning session! 🎉",
+            "icon": "⭐",
+            "class": "first-session",
+            "earned_date": first_session.session_date.strftime("%d %b %Y")
+        })
+
+    # Badge earned dates
+    colours_m = db.session.query(db.func.max(QuestionAttempt.timestamp)).filter_by(child_id=child_id, is_correct=True).first()
+    colours_earned_date = colours_m[0].strftime("%d %b %Y") if colours_m and colours_m[0] else datetime.utcnow().strftime("%d %b %Y")
+    
+    if points >= 50:
+        badges.append({
+            "name": "Colour Expert",
+            "desc": "Demonstrated excellent knowledge of Colours! 🎨",
+            "icon": "🎨",
+            "class": "colour-expert",
+            "earned_date": colours_earned_date
+        })
+    if points >= 100:
+        badges.append({
+            "name": "Shape Master",
+            "desc": "Mastered basic geometric shapes! 🔷",
+            "icon": "🔷",
+            "class": "shape-master",
+            "earned_date": colours_earned_date
+        })
+    if len(attempts_sorted) >= 50:
+        badges.append({
+            "name": "50 Questions Answered",
+            "desc": "Answered 50 questions in the learning system! 🏆",
+            "icon": "🏆",
+            "class": "questions-50",
+            "earned_date": colours_earned_date
+        })
+    elif correct_count >= 5:
+        badges.append({
+            "name": "Active Learner",
+            "desc": "Answered multiple questions correctly! 🌟",
+            "icon": "🌟",
+            "class": "active-learner",
+            "earned_date": colours_earned_date
+        })
+
+    return jsonify(badges), 200
+
+
+# ── Question API Endpoints ─────────────────────────────────────────────────────
+
+@app.route("/api/question/next", methods=["GET"])
+@login_required
+def get_next_question():
+    """Use Thompson Sampling to select the best next question for the child."""
+    from question_engine import Question as QModel
+
+    child_id = session.get("child_id")
+    if not child_id:
+        return jsonify({"error": "No child profile linked to this session."}), 400
+
+    current_question_id = request.args.get("current_question_id")
+
+    # Retrieve and manage served questions list
+    served_ids = session.get("served_question_ids", [])
+    if served_ids is None:
+        served_ids = []
+
+    # Read live emotion and attention from camera state
+    with _lock:
+        emotion = state.get("fused_emotion", "Neutral")
+        attention = state.get("attention", 50)
+
+    print(f"[DEBUG] Requesting next question. Exclude current_question_id: {current_question_id}")
+    question = select_next_question(
+        child_id, emotion=emotion, attention=attention, 
+        current_question_id=current_question_id, served_question_ids=served_ids
+    )
+
+    if question:
+        if question.question_id not in served_ids:
+            served_ids.append(question.question_id)
+        session["served_question_ids"] = served_ids
+        session.modified = True
+    else:
+        # If pool was reset (cleared in-place), save cleared list to session
+        session["served_question_ids"] = served_ids
+        session.modified = True
+
+    # Temporary logs for debugging pipeline
+    total_q = QModel.query.count()
+    print(f"[DEBUG] Backend question count: {total_q}")
+    if question:
+        print(f"[DEBUG] Selected Question ID: {question.question_id}")
+        try:
+            print(f"[DEBUG] API Response: {question.to_dict()}")
+        except Exception:
+            try:
+                import json
+                print(f"[DEBUG] API Response: {json.dumps(question.to_dict(), ensure_ascii=True)}")
+            except Exception:
+                pass
+    else:
+        print("[DEBUG] No question selected (empty bank or fallback failed)")
+
+    if not question:
+        return jsonify({"error": "No questions available."}), 404
+
+    return jsonify(question.to_dict()), 200
+
+
+@app.route("/api/question/submit", methods=["POST"])
+@login_required
+def submit_question_answer():
+    """Evaluate answer, update BKT, calculate reward, log attempt."""
+    from question_engine import (
+        Question as QModel, QuestionAttempt, ChildMastery
+    )
+    import json
+
+    child_id = session.get("child_id")
+    if not child_id:
+        return jsonify({"error": "No child profile linked to this session."}), 400
+
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error": "Invalid JSON body."}), 400
+
+    question_id = data.get("question_id")
+    selected_answer = data.get("selected_answer", "").strip()
+    response_time_ms = data.get("response_time_ms", 0)
+
+    print(f"[DEBUG] Question submitted: {question_id} (Answer: '{selected_answer}')")
+
+    if not question_id or not selected_answer:
+        return jsonify({"error": "question_id and selected_answer are required."}), 400
+
+    question = db.session.get(QModel, question_id)
+    if not question:
+        return jsonify({"error": "Question not found."}), 404
+
+    is_correct = selected_answer == question.correct_answer
+
+    # Read live state for reward calculation
+    with _lock:
+        emotion = state.get("fused_emotion", "Neutral")
+        attention = state.get("attention", 50)
+
+    reward = calculate_reward(
+        is_correct, attention, emotion,
+        response_time_ms, question.estimated_time
+    )
+
+    # Log attempt
+    attempt = QuestionAttempt(
+        child_id=child_id,
+        question_id=question_id,
+        selected_answer=selected_answer,
+        is_correct=is_correct,
+        response_time=response_time_ms,
+        reward=reward,
+    )
+    db.session.add(attempt)
+    db.session.commit()
+    print(f"[DEBUG] Attempt stored in database.")
+
+    # Update BKT
+    mastery_record = update_bkt(child_id, question.topic, is_correct)
+
+    # Update shared state points/streak/mastery
+    with _lock:
+        if is_correct:
+            state["points"] = state.get("points", 0) + 10
+            state["streak"] = state.get("streak", 0) + 1
+        else:
+            state["streak"] = 0
+
+        # Overall mastery = average of all topic masteries
+        all_mastery = ChildMastery.query.filter_by(child_id=child_id).all()
+        if all_mastery:
+            avg_mastery = sum(m.p_know for m in all_mastery) / len(all_mastery)
+            state["mastery"] = round(avg_mastery * 100)
+
+        points = state["points"]
+        streak = state["streak"]
+        mastery_pct = state.get("mastery", 0)
+
+    response_payload = {
+        "success":        True,
+        "correct":        is_correct,
+        "is_correct":     is_correct,
+        "correct_answer": question.correct_answer,
+        "reward":         round(reward, 2),
+        "topic":          question.topic,
+        "topic_mastery":  round(mastery_record.p_know * 100, 1),
+        "points":         points,
+        "streak":         streak,
+        "mastery":        {
+            "topic":         question.topic,
+            "topic_mastery": round(mastery_record.p_know * 100, 1),
+            "mastery_pct":   mastery_pct,
+        }
+    }
+    try:
+        print(f"[DEBUG] Submit response payload: {response_payload}")
+    except Exception:
+        try:
+            import json
+            print(f"[DEBUG] Submit response payload: {json.dumps(response_payload, ensure_ascii=True)}")
+        except Exception:
+            pass
+
+    return jsonify(response_payload), 200
+
+
+@app.route("/api/questions/topic/<topic>", methods=["GET"])
+@login_required
+def get_questions_by_topic(topic):
+    """Return all questions for a specific topic."""
+    from question_engine import Question as QModel
+    # Query case-insensitively or match topic directly
+    questions = QModel.query.filter(QModel.topic.like(topic)).all()
+    return jsonify([q.to_dict() for q in questions]), 200
+
+
+@app.route("/api/mastery", methods=["GET"])
+@login_required
+def get_mastery():
+    """Return per-topic mastery percentages for the logged-in child."""
+    from question_engine import ChildMastery
+
+    child_id = session.get("child_id")
+    if not child_id:
+        return jsonify({"error": "No child profile linked."}), 400
+
+    records = ChildMastery.query.filter_by(child_id=child_id).all()
+    result = {}
+    for m in records:
+        result[m.topic] = m.to_dict()
+
+    return jsonify(result), 200
+
+
+def seed_mock_sessions_and_attempts(_db):
+    from auth import LearningSession, ChildProfile
+    from question_engine import Question, QuestionAttempt, ChildMastery
+    from datetime import datetime, timedelta
+
+    # Check if sessions exist
+    if LearningSession.query.count() > 0:
+        print("[INFO] Learning sessions table already seeded. Skipping.")
+        return
+
+    print("[INFO] Seeding mock sessions and attempts...")
+
+    # Check if we have children in the database
+    children = ChildProfile.query.all()
+    if not children:
+        print("[WARNING] No children profiles to seed sessions for.")
+        return
+
+    # Standard questions list to use for mock attempts
+    questions = Question.query.all()
+    if not questions:
+        print("[WARNING] No questions seeded yet. Cannot seed attempts.")
+        return
+
+    for child in children:
+        cid = child.child_id
+
+        # We will create 3 sessions for each child, dating back 3 days, 2 days, 1 day
+        sessions_info = [
+            {
+                "days_ago": 3,
+                "duration": 180,
+                "q_answered": 5,
+                "correct": 3,
+                "dominant_emotion": "Neutral",
+                "avg_attention": 62,
+                "mastery": 25,
+                "topics": ["Colours", "Colours", "Shapes", "Shapes", "Social Recognition"]
+            },
+            {
+                "days_ago": 2,
+                "duration": 240,
+                "q_answered": 8,
+                "correct": 5,
+                "dominant_emotion": "Happy",
+                "avg_attention": 72,
+                "mastery": 48,
+                "topics": ["Colours", "Shapes", "Shapes", "Social Recognition", "Social Recognition", "Colours", "Shapes", "Colours"]
+            },
+            {
+                "days_ago": 1,
+                "duration": 300,
+                "q_answered": 10,
+                "correct": 8,
+                "dominant_emotion": "Happy",
+                "avg_attention": 84,
+                "mastery": 70,
+                "topics": ["Colours", "Colours", "Shapes", "Shapes", "Social Recognition", "Social Recognition", "Colours", "Shapes", "Social Recognition", "Colours"]
+            }
+        ]
+
+        for s in sessions_info:
+            session_date = datetime.utcnow() - timedelta(days=s["days_ago"])
+
+            # Create session
+            ls = LearningSession(
+                child_id=cid,
+                session_date=session_date,
+                duration=s["duration"],
+                questions_answered=s["q_answered"],
+                correct_answers=s["correct"],
+                accuracy=round((s["correct"] / s["q_answered"]) * 100, 1),
+                dominant_emotion=s["dominant_emotion"],
+                average_attention=s["avg_attention"],
+                overall_mastery=s["mastery"]
+            )
+            _db.session.add(ls)
+            _db.session.flush()
+
+            # Create corresponding question attempts
+            correct_left = s["correct"]
+            for i in range(s["q_answered"]):
+                # Pick a question for the topic
+                topic = s["topics"][i % len(s["topics"])]
+                q_candidates = [q for q in questions if q.topic == topic]
+                q = q_candidates[i % len(q_candidates)] if q_candidates else questions[i % len(questions)]
+
+                is_correct = False
+                if correct_left > 0:
+                    is_correct = True
+                    correct_left -= 1
+
+                attempt = QuestionAttempt(
+                    child_id=cid,
+                    question_id=q.question_id,
+                    selected_answer=q.correct_answer if is_correct else "Incorrect Option",
+                    is_correct=is_correct,
+                    response_time=5000 + (i * 1000),
+                    reward=1.0 if is_correct else 0.0,
+                    timestamp=session_date + timedelta(seconds=i * 20)
+                )
+                _db.session.add(attempt)
+
+        # Also seed/update ChildMastery for this child to match the latest status
+        topics_list = ["Colours", "Shapes", "Social Recognition"]
+        masteries = [0.75, 0.65, 0.42] if cid == "ASD001" else [0.90, 0.85, 0.50]
+        for t_idx, topic in enumerate(topics_list):
+            m = ChildMastery.query.filter_by(child_id=cid, topic=topic).first()
+            if not m:
+                m = ChildMastery(
+                    child_id=cid,
+                    topic=topic,
+                    p_know=masteries[t_idx],
+                    p_transit=0.1,
+                    p_slip=0.1,
+                    p_guess=0.25,
+                    total_attempts=23,
+                    correct_count=16 if cid == "ASD001" else 20
+                )
+                _db.session.add(m)
+            else:
+                m.p_know = masteries[t_idx]
+
+    _db.session.commit()
+    print("[INFO] Mock sessions and attempts seeded successfully.")
+
+
+if __name__ == "__main__":
+    # Create auth tables on first run
+    with app.app_context():
+        # Initialize question engine models before create_all
+        init_question_engine(db)
+
+        db.create_all()
+        from auth import run_migrations
+        run_migrations(db)
+        print("[INFO] Auth database ready (users.db)")
+
+        # Seed questions if table is empty
+        seed_questions(db)
+        print("[INFO] Question engine ready")
+
+        # Seed mock sessions/attempts if empty
+        seed_mock_sessions_and_attempts(db)
+
+    print("=" * 55)
+    print("  ASD Adaptive Learning System — Optimized Backend")
+    print("  Open http://127.0.0.1:5000 in your browser")
+    print("=" * 55)
+    app.run(debug=False, use_reloader=False, port=5000, threaded=True)

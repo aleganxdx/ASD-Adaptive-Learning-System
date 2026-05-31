@@ -1,0 +1,22 @@
+# ASD Adaptive Learning System — Complete Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core Framework
+flask==3.0.0
+flask-sqlalchemy==3.1.1
+flask-bcrypt==1.0.1
+
+# ML / Vision / Audio
+tensorflow==2.14.0
+keras==2.14.0
+opencv-python==4.8.1.78
+numpy==1.24.3
+scikit-learn==1.3.2
+
+# Data Processing
+pandas==2.1.3
+scipy==1.11.4
+
+# Utilities
+python-dotenv==1.0.0
+requests==2.31.0

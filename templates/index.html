@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LearnAdapt — Fun Learning!</title>
+<meta name="description" content="ASD-friendly adaptive learning system with real-time emotion detection and interactive activities"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     HEADER
+     ═══════════════════════════════════════════════════ -->
+<header>
+  <div class="brand">
+    <div class="brand-icon">🧠</div>
+    <div class="brand-text">
+      <span class="brand-name">Learn<span class="brand-accent">Adapt</span></span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="clockEl" class="clock">--:--:--</span>
+    <div class="session-badge"><div class="pulse-dot"></div> <span id="sessionLabel">Ready</span></div>
+    <button class="btn-primary" id="startBtn" onclick="startSession()">▶ Start</button>
+    <button class="btn-secondary" id="stopBtn" onclick="stopSession()" disabled>⏹ Stop</button>
+    <button class="btn-theme" id="themeToggle" onclick="toggleTheme()" title="Toggle dark/light mode">🌙</button>
+    <div class="user-badge">👤 {{ username }}</div>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════
+     MAIN 3-COLUMN GRID
+     ═══════════════════════════════════════════════════ -->
+<div class="app-grid">
+
+  <!-- ─── LEFT PANEL: Live Camera ─── -->
+  <section class="panel-left" id="leftPanel">
+
+    <div class="camera-card">
+      <div class="camera-view" id="camBox">
+        <!-- Offline state -->
+        <div class="cam-offline" id="camOff">
+          <div class="cam-offline-icon">📷</div>
+          <div class="cam-offline-text">Camera Offline</div>
+          <div class="cam-offline-hint">Click Start to begin</div>
+        </div>
+        <!-- Live feed image -->
+        <img id="camImg" class="cam-feed" alt="Live webcam feed"/>
+
+        <!-- Overlay: Emotion (top-left) -->
+        <div class="overlay-emotion">
+          <span id="emoDisplay">😐 Neutral</span>
+          <span class="overlay-conf" id="emoConf">Confidence: --</span>
+        </div>
+
+        <!-- Overlay: Attention ring (top-right) -->
+        <div class="overlay-attention">
+          <div class="mini-ring">
+            <svg viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--surface2)" stroke-width="10"/>
+              <circle id="attRing" cx="55" cy="55" r="46" fill="none" stroke="var(--primary)" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"
+                style="transition:stroke-dashoffset .8s ease, stroke .4s"/>
+            </svg>
+            <div class="mini-ring-text" id="ringPct">0%</div>
+          </div>
+        </div>
+
+        <!-- Overlay: Live indicator (bottom-left) -->
+        <div id="camRec">🔴 LIVE</div>
+      </div>
+    </div>
+
+    <!-- Camera controls -->
+    <div class="camera-controls">
+      <button class="btn-cam on" id="cStartBtn" onclick="startSession()">📷 Start Camera</button>
+      <button class="btn-cam" id="cStopBtn" onclick="stopSession()">⏹ Stop</button>
+    </div>
+
+    <!-- Session info -->
+    <div class="session-info-card">
+      <div class="info-row">
+        <span class="info-icon">⏱️</span>
+        <span class="info-label">Session Time</span>
+        <span id="aTime">00:00</span>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">👁️</span>
+        <span class="info-label">Face Detected</span>
+        <span id="aFace">--</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─── CENTER PANEL: Adaptive Question System ─── -->
+  <section class="panel-center" id="centerPanel">
+
+    <!-- Activity Header -->
+    <div class="activity-header">
+      <div class="activity-title-area">
+        <span class="activity-icon" id="cbIcon">📚</span>
+        <h1 class="activity-title" id="cbTitle">Adaptive Learning</h1>
+        <span id="cbDiff" class="dpill de">Easy</span>
+      </div>
+      <p class="activity-desc" id="cbBody">Answer questions and watch your mastery grow!</p>
+    </div>
+
+    <!-- ★ Adaptive Question Panel -->
+    <div class="question-panel" id="questionPanel">
+
+      <!-- Badges Row -->
+      <div class="q-badges">
+        <span class="q-topic-badge colours" id="qTopicBadge">🎨 Colours</span>
+        <span class="q-diff-badge easy" id="qDiffBadge">Easy</span>
+        <span class="q-number-badge" id="qNumberBadge">Question #1</span>
+      </div>
+
+      <!-- Question Card -->
+      <div class="q-card" id="qCard">
+        <!-- Loading skeleton (shown before first question loads) -->
+        <div class="q-skeleton" id="qSkeleton">
+          <div class="q-skeleton-circle"></div>
+          <div class="q-skeleton-line wide"></div>
+          <div class="q-skeleton-line medium"></div>
+        </div>
+
+        <!-- Question content (hidden until loaded) -->
+        <div id="qContent" style="display:none">
+          <div class="q-emoji" id="qEmoji">❓</div>
+          <div class="q-text" id="qText">Loading question...</div>
+          <div class="q-options" id="qOptions"></div>
+          <button class="q-submit-btn" id="qSubmitBtn" onclick="submitQuestionAnswer()" disabled>
+            ✅ Submit Answer
+          </button>
+        </div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="q-feedback" id="qFeedback" style="display:none"></div>
+
+      <!-- Session Metrics -->
+      <div class="q-metrics" id="qMetrics">
+        <div class="q-metric-card">
+          <div class="q-metric-icon">✅</div>
+          <div class="q-metric-label">Completed</div>
+          <div class="q-metric-value" id="qCompleted">0</div>
+        </div>
+        <div class="q-metric-card">
+          <div class="q-metric-icon">🎯</div>
+          <div class="q-metric-label">Accuracy</div>
+          <div class="q-metric-value" id="qAccuracy">0%</div>
+        </div>
+        <div class="q-metric-card">
+          <div class="q-metric-icon">🔥</div>
+          <div class="q-metric-label">Streak</div>
+          <div class="q-metric-value" id="qStreak">0</div>
+        </div>
+      </div>
+
+      <!-- Topic Mastery Bars -->
+      <div class="q-mastery-section" id="qMasterySection">
+        <div class="q-mastery-title">📊 Topic Mastery</div>
+        <div class="q-mastery-row">
+          <span class="q-mastery-topic">🎨 Colours</span>
+          <div class="q-mastery-bar"><div class="q-mastery-fill colours" id="qMasteryColours" style="width:0%"></div></div>
+          <span class="q-mastery-pct" id="qMasteryColoursPct">0%</span>
+        </div>
+        <div class="q-mastery-row">
+          <span class="q-mastery-topic">🔷 Shapes</span>
+          <div class="q-mastery-bar"><div class="q-mastery-fill shapes" id="qMasteryShapes" style="width:0%"></div></div>
+          <span class="q-mastery-pct" id="qMasteryShapesPct">0%</span>
+        </div>
+        <div class="q-mastery-row">
+          <span class="q-mastery-topic">🤝 Social</span>
+          <div class="q-mastery-bar"><div class="q-mastery-fill social" id="qMasterySocial" style="width:0%"></div></div>
+          <span class="q-mastery-pct" id="qMasterySocialPct">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ★ Calm Mode: Breathing Exercise (preserved for Sad emotion) -->
+    <div class="calm-area" id="calmArea" style="display:none">
+      <div class="breathing-circle" id="breathCircle">
+        <div class="breath-text" id="breathText">Breathe In... 🌬️</div>
+      </div>
+      <p class="calm-message">Follow the circle. Breathe slowly. You're doing great! 🌟</p>
+    </div>
+
+    <!-- ★ Break Mode: Sensory Bubbles (preserved for Angry emotion) -->
+    <div class="break-area" id="breakArea" style="display:none">
+      <div class="bubble-container" id="bubbleContainer"></div>
+      <p class="break-message">Take a moment to relax. Watch the bubbles float! 🫧</p>
+    </div>
+
+  </section>
+
+  <!-- ─── RIGHT PANEL: AI Brain Visualization ─── -->
+  <section class="panel-right" id="rightPanel">
+
+    <!-- Brain Header -->
+    <div class="brain-header">
+      <span class="brain-header-icon">🧠</span>
+      <h2 class="brain-header-title">AI Brain Center</h2>
+    </div>
+
+    <!-- Attention Progress Ring -->
+    <div class="insight-card brain-ring-card">
+      <div class="insight-label">Live Attention</div>
+      <div class="brain-ring-wrapper">
+        <svg viewBox="0 0 120 120" class="brain-ring-svg">
+          <circle cx="60" cy="60" r="50" class="ring-bg" stroke="var(--surface3)" stroke-width="8" fill="none" />
+          <circle id="brainAttRing" cx="60" cy="60" r="50" class="ring-fg" stroke="var(--primary)" stroke-width="8" fill="none"
+            stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round" />
+        </svg>
+        <div class="brain-ring-content">
+          <span id="brainAttScore" class="ring-score">--</span>
+          <span id="brainAttStatus" class="ring-status">Idle</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feeling & Difficulty Double Card -->
+    <div class="insight-card double-metric-card">
+      <div class="metric-half">
+        <div class="insight-label">Feeling</div>
+        <div class="metric-val" id="brainEmo">😐 Neutral</div>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="metric-half">
+        <div class="insight-label">Difficulty</div>
+        <div class="metric-val" id="brainDiff">Easy</div>
+      </div>
+    </div>
+
+    <!-- Emotion Hub Card (Face, Voice & Fused) -->
+    <div class="insight-card emotion-fusion-card">
+      <div class="insight-label">Emotion Hub</div>
+      <div class="emotion-fusion-grid">
+        <div class="emotion-fusion-item">
+          <div class="fusion-item-label">Face Emotion</div>
+          <div class="fusion-item-val" id="faceEmoDisplay">😐 Neutral</div>
+        </div>
+        <div class="emotion-fusion-item">
+          <div class="fusion-item-label">Voice Emotion</div>
+          <div class="fusion-item-val" id="voiceEmoDisplay">🎤 Neutral</div>
+        </div>
+        <div class="emotion-fusion-item highlighted">
+          <div class="fusion-item-label">Fused Emotion</div>
+          <div class="fusion-item-val" id="fusedEmoDisplay">🧠 Neutral</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reward Points & Streak Double Card -->
+    <div class="insight-card double-metric-card">
+      <div class="metric-half">
+        <div class="insight-label">Reward Points</div>
+        <div class="metric-val points-val" id="brainPoints">0 <span class="xp-label">XP</span></div>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="metric-half">
+        <div class="insight-label">Focus Streak</div>
+        <div class="metric-val streak-val" id="brainStreak">0 <span class="fire-icon">🔥</span></div>
+      </div>
+    </div>
+
+    <!-- Mastery Progress & Badges Card -->
+    <div class="insight-card mastery-card">
+      <div class="insight-label">Mastery Progress</div>
+      <div class="mastery-bar-wrap">
+        <div class="mastery-bar-fill" id="brainMasteryBar" style="width:0%"></div>
+      </div>
+      <div class="mastery-pct" id="brainMasteryPct">0%</div>
+      
+      <div class="badges-title">Milestone Badges</div>
+      <div class="badges-container" id="badgesContainer">
+        <span class="no-badges">No badges earned yet. Keep learning! 🌟</span>
+      </div>
+    </div>
+
+    <!-- Session Timer & Export Card -->
+    <div class="insight-card time-export-card">
+      <div class="time-label-wrap">
+        <span class="time-icon">⏱️</span>
+        <span class="time-label">Session:</span>
+        <span id="timeMirror" class="timer-value">00:00</span>
+      </div>
+      <button class="btn-export" onclick="exportCSV()">📥 Save Session Report</button>
+    </div>
+
+  </section>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     HIDDEN ELEMENTS — Required by dashboard.js
+     These IDs must exist in the DOM. JS updates them
+     silently; the visible child-friendly UI mirrors
+     the data where needed.
+     ═══════════════════════════════════════════════════ -->
+<div id="hiddenJsTargets" style="display:none;position:absolute;pointer-events:none" aria-hidden="true">
+  <!-- Stat text targets -->
+  <div id="attStatus">Start session to monitor</div>
+  <div id="contentLevel">--</div>
+  <div id="contentType">--</div>
+  <span id="aEngPct">--%</span>
+  <div id="sbAtt">--</div>
+  <div id="sbEng">--</div>
+  <div id="sbAlerts">0</div>
+
+  <!-- Emotion chips (JS toggles .active class & reads data-e) -->
+  <div id="eChips" class="erow">
+    <div class="echip" data-e="Happy"><span class="eico">😊</span><span class="ename">Happy</span><span class="epct" id="ep-Happy">0%</span></div>
+    <div class="echip" data-e="Neutral"><span class="eico">😐</span><span class="ename">Neutral</span><span class="epct" id="ep-Neutral">0%</span></div>
+    <div class="echip" data-e="Sad"><span class="eico">😢</span><span class="ename">Sad</span><span class="epct" id="ep-Sad">0%</span></div>
+    <div class="echip" data-e="Angry"><span class="eico">😠</span><span class="ename">Angry</span><span class="epct" id="ep-Angry">0%</span></div>
+  </div>
+
+  <!-- Contextual bandit recommendations -->
+  <div class="rbox ar" id="rb0"><div class="rico">🖼️</div><div><div class="rh">Visual Flashcards</div><div class="rb" id="rbDesc">Waiting for emotion detection...</div></div></div>
+  <div class="rbox" id="rb1"><div class="rico">🔊</div><div><div class="rh">Short Audio Prompt</div><div class="rb">--</div></div></div>
+  <div class="rbox" id="rb2"><div class="rico">🧘</div><div><div class="rh">Calm Mode</div><div class="rb">--</div></div></div>
+
+  <!-- Event log -->
+  <div id="logList" class="log-list">
+    <div class="le"><div class="lt">--:--</div><div class="ld" style="background:var(--muted)"></div><div class="lm">Waiting...</div></div>
+  </div>
+
+  <!-- Connection status -->
+  <div id="connStatus" class="conn-status">
+    <div class="cs-dot" id="csDot" style="background:var(--muted)"></div>
+    <span id="csText">Not connected</span>
+  </div>
+
+  <!-- Voice visualizer -->
+  <div id="vwrap" class="vwrap">
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+  </div>
+  <div id="vLabel">Not active</div>
+</div>
+
+<!-- Chart.js needs real dimensions — positioned off-screen so chart.update() works -->
+<div style="position:fixed;left:-9999px;top:-9999px;width:400px;height:200px;overflow:hidden;pointer-events:none" aria-hidden="true">
+  <div class="chart-wrap"><canvas id="attChart"></canvas></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCRIPTS
+     dashboard.js MUST load first (defines updateUI, etc.)
+     ═══════════════════════════════════════════════════ -->
+<script src="/static/js/dashboard.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════
+   Theme Toggle (Light ↔ Dark)
+   ═══════════════════════════════════════════════════ */
+function toggleTheme() {
+  var html = document.documentElement;
+  var current = html.getAttribute('data-theme') || 'light';
+  var next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('asd-theme', next);
+  document.getElementById('themeToggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+(function loadTheme() {
+  var saved = localStorage.getItem('asd-theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  var btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+})();
+
+/* ═══════════════════════════════════════════════════
+   Shared Game State
+   ═══════════════════════════════════════════════════ */
+var stars = 0;
+var streak = 0;
+var roundLocked = false;
+
+function awardStar() {
+  // Post points to backend Flask API
+  fetch('/add_points', { method: 'POST', headers: { 'Accept': 'application/json' } })
+    .then(r => r.json())
+    .then(data => {
+      // API returns updated metrics
+      stars = data.points;
+      streak = data.streak;
+      
+      // Update UI elements safely (legacy stars panel if it exists)
+      const starCountEl = document.getElementById('starCount');
+      if (starCountEl) starCountEl.textContent = stars;
+      const streakCountEl = document.getElementById('streakCount');
+      if (streakCountEl) streakCountEl.textContent = streak;
+      
+      // Trigger game chime sound + confetti overlay
+      playRewardSound();
+      triggerConfetti();
+      
+      // Bounce the points indicator on update
+      const sc = document.getElementById('brainPoints');
+      if (sc) { 
+        sc.classList.add('star-earned'); 
+        setTimeout(function(){ sc.classList.remove('star-earned'); }, 500); 
+      }
+    })
+    .catch(err => {
+      // Local fallback if offline
+      stars += 10;
+      streak++;
+      playRewardSound();
+      triggerConfetti();
+    });
+}
+
+function resetStreak() {
+  // Post streak reset to backend Flask API
+  fetch('/reset_streak', { method: 'POST', headers: { 'Accept': 'application/json' } })
+    .then(r => r.json())
+    .then(data => {
+      streak = 0;
+      playSadSound();
+      const streakCountEl = document.getElementById('streakCount');
+      if (streakCountEl) streakCountEl.textContent = 0;
+    })
+    .catch(err => {
+      streak = 0;
+      playSadSound();
+    });
+}
+
+function selectFeeling(el) {
+  document.querySelectorAll('.emotion-face-btn').forEach(function(b) {
+    b.style.borderColor = ''; b.style.transform = '';
+  });
+  el.style.borderColor = 'var(--primary)';
+  el.style.transform = 'scale(1.06)';
+}
+
+/* ═══════════════════════════════════════════════════
+   UNIFIED ASD QUESTION PLAYER
+   ═══════════════════════════════════════════════════ */
+var currentQuestion = null;
+var selectedAnswer = null;
+var questionStartTime = null;
+var questionsCompletedCount = 0;
+var correctQuestionsCount = 0;
+var roundLocked = false;
+
+function loadNextQuestion(excludeQuestionId = null) {
+  if (roundLocked) return;
+
+  const skeleton = document.getElementById('qSkeleton');
+  const content = document.getElementById('qContent');
+  const feedback = document.getElementById('qFeedback');
+
+  if (skeleton) skeleton.style.display = 'block';
+  if (content) content.style.display = 'none';
+  if (feedback) {
+    feedback.style.display = 'none';
+    feedback.className = 'q-feedback';
+    feedback.innerHTML = '';
+  }
+
+  const submitBtn = document.getElementById('qSubmitBtn');
+  if (submitBtn) {
+    submitBtn.style.display = 'block';
+    submitBtn.disabled = true;
+    submitBtn.textContent = '✅ Submit Answer';
+  }
+
+  selectedAnswer = null;
+
+  let url = '/api/question/next';
+  if (excludeQuestionId) {
+    url += '?current_question_id=' + encodeURIComponent(excludeQuestionId);
+  }
+
+  console.log('Requesting next question...', url);
+
+  // Fetch the next question selected by the Thompson Sampling bandit
+  fetch(url, { headers: { 'Accept': 'application/json' } })
+    .then(r => {
+      if (r.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+      if (!r.ok) {
+        return r.json().then(errData => {
+          throw new Error(errData.error || ('API Error: ' + r.status));
+        }).catch(() => {
+          throw new Error('API Error: ' + r.status);
+        });
+      }
+      return r.json();
+    })
+    .then(q => {
+      console.log('Question received...', q);
+      console.log('[DEBUG] Next question response:', q);
+      console.log('[DEBUG] Current question ID:', q.question_id);
+
+      // Empty state check
+      if (q.error || !q.question_id) {
+        console.warn('Question engine empty or warning:', q.error);
+        const textEl = document.getElementById('qText');
+        if (textEl) textEl.textContent = 'Session Complete';
+        const emojiEl = document.getElementById('qEmoji');
+        if (emojiEl) emojiEl.textContent = '🎉';
+        const optionsContainer = document.getElementById('qOptions');
+        if (optionsContainer) optionsContainer.innerHTML = '';
+        if (submitBtn) submitBtn.style.display = 'none';
+
+        if (skeleton) skeleton.style.display = 'none';
+        if (content) content.style.display = 'block';
+        return;
+      }
+
+      currentQuestion = q;
+      console.log('[DEBUG] Frontend parsed question object:', currentQuestion);
+      questionStartTime = Date.now();
+
+      // Update Question text and emoji
+      const emojiEl = document.getElementById('qEmoji');
+      if (emojiEl) emojiEl.textContent = q.emoji || '❓';
+      const textEl = document.getElementById('qText');
+      if (textEl) textEl.textContent = q.question_text;
+
+      // Update topic badge
+      const topicEl = document.getElementById('qTopicBadge');
+      if (topicEl) {
+        topicEl.textContent = getTopicEmoji(q.topic) + ' ' + q.topic;
+        topicEl.className = 'q-topic-badge ' + getTopicClass(q.topic);
+      }
+
+      // Update difficulty badge
+      const diffEl = document.getElementById('qDiffBadge');
+      if (diffEl) {
+        const diffStr = q.difficulty === 1 ? 'Easy' : q.difficulty === 2 ? 'Medium' : 'Hard';
+        diffEl.textContent = diffStr;
+        diffEl.className = 'q-diff-badge ' + diffStr.toLowerCase();
+      }
+
+      // Update question number
+      const numEl = document.getElementById('qNumberBadge');
+      if (numEl) numEl.textContent = 'Question #' + (questionsCompletedCount + 1);
+
+      // Render options
+      const optionsContainer = document.getElementById('qOptions');
+      if (optionsContainer) {
+        optionsContainer.innerHTML = '';
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'q-option-btn';
+          btn.textContent = opt;
+          btn.onclick = function() { selectOption(btn, opt); };
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      if (skeleton) skeleton.style.display = 'none';
+      if (content) content.style.display = 'block';
+    })
+    .catch(err => {
+      console.error('Error fetching question:', err);
+      const textEl = document.getElementById('qText');
+      const emojiEl = document.getElementById('qEmoji');
+      const optionsContainer = document.getElementById('qOptions');
+
+      if (err.message === 'No questions available.' || err.message === 'Question Bank Empty') {
+        if (textEl) textEl.textContent = 'Session Complete';
+        if (emojiEl) emojiEl.textContent = '🎉';
+      } else {
+        if (textEl) textEl.textContent = 'Failed to load question';
+        if (emojiEl) emojiEl.textContent = '⚠️';
+      }
+
+      if (optionsContainer) optionsContainer.innerHTML = '';
+      if (submitBtn) submitBtn.style.display = 'none';
+
+      if (skeleton) skeleton.style.display = 'none';
+      if (content) content.style.display = 'block';
+    });
+}
+
+function getTopicEmoji(topic) {
+  if (topic === 'Colours') return '🎨';
+  if (topic === 'Shapes') return '🔷';
+  if (topic === 'Social Recognition') return '🤝';
+  return '📚';
+}
+
+function getTopicClass(topic) {
+  if (topic === 'Colours') return 'colours';
+  if (topic === 'Shapes') return 'shapes';
+  if (topic === 'Social Recognition') return 'social';
+  return '';
+}
+
+function selectOption(btn, option) {
+  if (roundLocked) return;
+
+  document.querySelectorAll('.q-option-btn').forEach(b => {
+    b.classList.remove('selected');
+  });
+
+  btn.classList.add('selected');
+  selectedAnswer = option;
+  console.log("Selected:", selectedAnswer);
+
+  const submitBtn = document.getElementById('qSubmitBtn');
+  if (submitBtn) {
+    submitBtn.disabled = false;
+  }
+}
+
+function submitQuestionAnswer() {
+  console.log("Submit button clicked");
+  if (roundLocked || !currentQuestion || !selectedAnswer) return;
+
+  roundLocked = true;
+  const responseTimeMs = Date.now() - questionStartTime;
+
+  const submitBtn = document.getElementById('qSubmitBtn');
+  if (submitBtn) submitBtn.disabled = true;
+  document.querySelectorAll('.q-option-btn').forEach(b => b.disabled = true);
+
+  console.log("Submitting answer...", {
+    question_id: currentQuestion.question_id,
+    selected_answer: selectedAnswer,
+    response_time_ms: responseTimeMs
+  });
+
+  // Submit response to the backend API
+  fetch('/api/question/submit', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      question_id: currentQuestion.question_id,
+      selected_answer: selectedAnswer,
+      response_time_ms: responseTimeMs
+    })
+  })
+    .then(r => r.json())
+    .then(data => {
+      console.log("[DEBUG] Submit response payload:", data);
+      if (data.error) {
+        console.error('Submission error:', data.error);
+        roundLocked = false;
+        return;
+      }
+
+      console.log("Submission successful");
+
+      questionsCompletedCount++;
+      if (data.is_correct) {
+        correctQuestionsCount++;
+      }
+
+      // Update question panel stats
+      const completedEl = document.getElementById('qCompleted');
+      if (completedEl) completedEl.textContent = questionsCompletedCount;
+      const accuracyEl = document.getElementById('qAccuracy');
+      if (accuracyEl) {
+        const accuracyPct = Math.round((correctQuestionsCount / questionsCompletedCount) * 100);
+        accuracyEl.textContent = accuracyPct + '%';
+      }
+      const streakEl = document.getElementById('qStreak');
+      if (streakEl) streakEl.textContent = data.streak;
+
+      // Extract mastery value safely
+      const masteryVal = (data.mastery && typeof data.mastery === 'object') ? data.mastery.mastery_pct : data.mastery;
+
+      // Snappy mirror to right panel AI Brain center
+      safeSetText('brainPoints', data.points + ' XP');
+      safeSetText('brainStreak', data.streak + ' 🔥');
+      safeSetStyle('brainMasteryBar', 'width', masteryVal + '%');
+      safeSetText('brainMasteryPct', masteryVal + '%');
+
+      // Update mastery bars
+      updateTopicMasteryUI();
+
+      // Display sensory feedback
+      const feedbackEl = document.getElementById('qFeedback');
+      if (feedbackEl) {
+        feedbackEl.style.display = 'flex';
+        const selectedBtn = Array.from(document.querySelectorAll('.q-option-btn'))
+          .find(b => b.textContent === selectedAnswer);
+
+        if (data.is_correct) {
+          if (selectedBtn) selectedBtn.classList.add('correct');
+          feedbackEl.className = 'q-feedback correct';
+          feedbackEl.innerHTML = '✓ Correct!';
+          playRewardSound();
+          triggerConfetti();
+        } else {
+          if (selectedBtn) selectedBtn.classList.add('incorrect');
+          
+          const correctBtn = Array.from(document.querySelectorAll('.q-option-btn'))
+            .find(b => b.textContent === data.correct_answer);
+          if (correctBtn) correctBtn.classList.add('reveal-correct');
+
+          feedbackEl.className = 'q-feedback incorrect';
+          feedbackEl.innerHTML = '✗ Incorrect. Try the next question.';
+          playSadSound();
+        }
+      }
+
+      // Next question loaded after a short delay
+      setTimeout(() => {
+        const prevQuestionId = currentQuestion ? currentQuestion.question_id : null;
+        console.log("Loading next question. Exclude current question ID:", prevQuestionId);
+        roundLocked = false;
+        currentQuestion = null;
+        loadNextQuestion(prevQuestionId);
+      }, 2500);
+    })
+    .catch(err => {
+      console.error('Submission error:', err);
+      roundLocked = false;
+    });
+}
+
+function updateTopicMasteryUI() {
+  fetch('/api/mastery', { headers: { 'Accept': 'application/json' } })
+    .then(r => r.json())
+    .then(masteryData => {
+      if (masteryData['Colours']) {
+        const pct = Math.round(masteryData['Colours'].p_know * 100);
+        safeSetStyle('qMasteryColours', 'width', pct + '%');
+        safeSetText('qMasteryColoursPct', pct + '%');
+      }
+      if (masteryData['Shapes']) {
+        const pct = Math.round(masteryData['Shapes'].p_know * 100);
+        safeSetStyle('qMasteryShapes', 'width', pct + '%');
+        safeSetText('qMasteryShapesPct', pct + '%');
+      }
+      if (masteryData['Social Recognition']) {
+        const pct = Math.round(masteryData['Social Recognition'].p_know * 100);
+        safeSetStyle('qMasterySocial', 'width', pct + '%');
+        safeSetText('qMasterySocialPct', pct + '%');
+      }
+    })
+    .catch(err => console.warn('Error fetching mastery stats:', err));
+}
+
+// Initialise mastery levels
+updateTopicMasteryUI();
+
+/* ═══════════════════════════════════════════════════
+   ACTIVITY RENDERER ENGINE
+   ─────────────────────────────────────────────────
+   Handles switching between calm mode (breathing),
+   break mode (sensory bubbles), and visual learning.
+   ═══════════════════════════════════════════════════ */
+var ActivityRenderer = {
+  currentMode: 'visual',
+  difficulty: 'Easy',
+  lastEmotion: 'Neutral',
+  lastAttention: 0,
+  attentionStableCount: 0,
+  lastAttentionState: 'normal',
+  lastAutoSwitch: 0,
+
+  /* Called every 500ms from the data-mirror interval */
+  update: function(emotion, attention, mode, difficulty, title) {
+    this.lastEmotion = emotion;
+    this.lastAttention = attention;
+    this.difficulty = difficulty || 'Easy';
+
+    /* Handle calm or break modes */
+    if (mode === 'calm' || mode === 'break') {
+      this.setMode(mode);
+      return;
+    }
+
+    this.setMode('visual');
+  },
+
+  setMode: function(mode) {
+    if (mode === this.currentMode) return;
+    this.currentMode = mode;
+
+    var qp = document.getElementById('questionPanel');
+    var c = document.getElementById('calmArea');
+    var b = document.getElementById('breakArea');
+    var icon = document.getElementById('cbIcon');
+
+    if (mode === 'visual') {
+      if (c) c.style.display = 'none';
+      if (b) b.style.display = 'none';
+      if (qp) qp.style.display = 'flex';
+      if (icon) icon.textContent = '📚';
+      
+      // Auto-load question when entering learning mode
+      if (polling && !currentQuestion && !roundLocked) {
+        loadNextQuestion();
+      }
+    } else {
+      if (qp) qp.style.display = 'none';
+      if (c) c.style.display = mode === 'calm' ? 'flex' : 'none';
+      if (b) b.style.display = mode === 'break' ? 'flex' : 'none';
+      if (icon) icon.textContent = mode === 'calm' ? '🧘' : '🫧';
+      
+      // Reset animations
+      if (mode === 'calm' && c) {
+        c.style.opacity = '0';
+        setTimeout(function() { c.style.transition = 'opacity 0.5s'; c.style.opacity = '1'; }, 50);
+      }
+      if (mode === 'break' && b) {
+        b.style.opacity = '0';
+        setTimeout(function() { b.style.transition = 'opacity 0.5s'; b.style.opacity = '1'; }, 50);
+      }
+    }
+  }
+};
+
+/* ═══════════════════════════════════════════════════
+   Data Mirroring + ActivityRenderer Update
+   Sync dashboard.js hidden elements → visible UI
+   every 500ms, and feed signals to ActivityRenderer
+   ═══════════════════════════════════════════════════ */
+setInterval(function() {
+  /* Mirror emotion to right panel */
+  var emo = document.getElementById('emoDisplay');
+  var mirror = document.getElementById('emoMirror');
+  if (emo && mirror) mirror.textContent = emo.textContent;
+
+  /* Mirror session time to right panel */
+  var t = document.getElementById('aTime');
+  var tm = document.getElementById('timeMirror');
+  if (t && tm) tm.textContent = t.textContent;
+
+  /* Attention bar fill */
+  var att = document.getElementById('attScore');
+  var bar = document.getElementById('attBarFill');
+  var attVal = 0;
+  if (att && bar) {
+    attVal = parseInt(att.textContent) || 0;
+    bar.style.width = attVal + '%';
+    bar.style.background = attVal >= 70 ? 'var(--green)' : attVal >= 45 ? 'var(--amber)' : 'var(--red)';
+  }
+
+  /* Engagement friendly text */
+  var eng = document.getElementById('aEng');
+  var es = document.getElementById('engStatus');
+  var ei = document.getElementById('engIcon');
+  if (eng && es) {
+    var ok = eng.textContent === 'engaged';
+    es.textContent = ok ? 'Great focus! Keep going! 🌟' : "Let's refocus! You can do it! 💪";
+    if (ei) ei.textContent = ok ? '✅' : '👀';
+  }
+
+  /* Read API signals for ActivityRenderer */
+  var contentLevel = document.getElementById('contentLevel');
+  var mode = (contentLevel && contentLevel.textContent !== '--') ? contentLevel.textContent : 'visual';
+  var cbDiff = document.getElementById('cbDiff');
+  var diff = cbDiff ? cbDiff.textContent : 'Easy';
+  if (diff !== 'Easy' && diff !== 'Medium' && diff !== 'Hard') diff = 'Easy';
+  var emotion = 'Neutral';
+  if (emo) {
+    var parts = emo.textContent.split(' ');
+    emotion = parts.length > 1 ? parts[parts.length - 1] : 'Neutral';
+  }
+  
+  var contentType = document.getElementById('contentType');
+  var title = contentType ? contentType.textContent : '';
+
+  /* Feed to ActivityRenderer */
+  ActivityRenderer.update(emotion, attVal, mode, diff, title);
+
+  // Auto-load question on session start or when returning to visual mode
+  if (polling) {
+    if (!currentQuestion && !roundLocked && ActivityRenderer.currentMode === 'visual') {
+      loadNextQuestion();
+    }
+  } else {
+    // Stop: Clear question when session is not running
+    if (currentQuestion) {
+      currentQuestion = null;
+      const skeleton = document.getElementById('qSkeleton');
+      const content = document.getElementById('qContent');
+      const feedback = document.getElementById('qFeedback');
+      if (skeleton) skeleton.style.display = 'block';
+      if (content) content.style.display = 'none';
+      if (feedback) feedback.style.display = 'none';
+    }
+  }
+}, 500);
+
+/* ═══════════════════════════════════════════════════
+   Breathing Animation (Calm Mode)
+   ═══════════════════════════════════════════════════ */
+var breathIn = true;
+setInterval(function() {
+  var circle = document.getElementById('breathCircle');
+  var text = document.getElementById('breathText');
+  if (!circle || !text) return;
+  if (breathIn) {
+    circle.classList.add('expand');
+    circle.classList.remove('contract');
+    text.textContent = 'Breathe In... 🌬️';
+  } else {
+    circle.classList.remove('expand');
+    circle.classList.add('contract');
+    text.textContent = 'Breathe Out... 😌';
+  }
+  breathIn = !breathIn;
+}, 4000);
+
+/* ═══════════════════════════════════════════════════
+   Bubble Animation (Break Mode)
+   ═══════════════════════════════════════════════════ */
+setInterval(function() {
+  var container = document.getElementById('bubbleContainer');
+  if (!container || ActivityRenderer.currentMode !== 'break') return;
+  var bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.style.left = Math.random() * 90 + '%';
+  bubble.style.animationDuration = (3 + Math.random() * 4) + 's';
+  var size = (20 + Math.random() * 40) + 'px';
+  bubble.style.width = size;
+  bubble.style.height = size;
+  var colors = ['#7CB9E8', '#77DD77', '#B19CD9', '#FFB6C1', '#FFB347'];
+  bubble.style.background = colors[Math.floor(Math.random() * colors.length)];
+  container.appendChild(bubble);
+  setTimeout(function() { if (bubble.parentNode) bubble.remove(); }, 7000);
+}, 800);
+
+function closeSummaryModal() {
+  var m = document.getElementById('summaryModal');
+  if (m) m.style.display = 'none';
+}
+</script>
+
+<!-- End Session Summary Modal -->
+<div id="summaryModal" class="modal-overlay" style="display: none;">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>📊 Session Summary Report</h2>
+      <button class="modal-close" onclick="closeSummaryModal()" aria-label="Close summary modal">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-icon">🎯</div>
+          <div class="summary-label">Average Attention</div>
+          <div class="summary-value" id="sumAvgAttention">0%</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-icon" id="sumEmoEmoji">😐</div>
+          <div class="summary-label">Dominant Feeling</div>
+          <div class="summary-value" id="sumDominantEmotion">Neutral</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-icon">✅</div>
+          <div class="summary-label">Points Earned</div>
+          <div class="summary-value" id="sumActivitiesCompleted">0 XP</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-icon">📈</div>
+          <div class="summary-label">Performance Score</div>
+          <div class="summary-value" id="sumPerformanceScore">0%</div>
+        </div>
+      </div>
+      
+      <!-- List of earned badges -->
+      <div class="badges-earned-section">
+        <h3>🏆 Earned Badges</h3>
+        <div class="badges-flex" id="sumBadgesFlex">
+          <span class="no-badges">No badges earned in this session.</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="closeSummaryModal()">Great Job! 👍</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

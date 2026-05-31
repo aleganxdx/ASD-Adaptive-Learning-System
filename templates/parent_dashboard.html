@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Parent Portal — LearnAdapt</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+<style>
+  /* Base layout */
+  .parent-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  
+  .parent-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* Selector and header */
+  .portal-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .portal-header-title h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .portal-header-title p {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  
+  .child-selector-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .child-selector-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+  }
+  .child-select {
+    padding: 10px 16px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1.5px solid var(--border-s);
+    border-radius: var(--radius-xs);
+    background: var(--surface2);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .child-select:focus {
+    border-color: var(--primary);
+  }
+
+  /* Overview Cards Grid */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  .overview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+  }
+  .overview-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+  .ov-icon {
+    font-size: 28px;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .overview-card.mastery .ov-icon { background: var(--green-light); color: var(--green); }
+  .overview-card.accuracy .ov-icon { background: var(--amber-light); color: var(--amber); }
+  .overview-card.sessions .ov-icon { background: var(--primary-light); color: var(--primary-dark); }
+  .overview-card.streak .ov-icon { background: var(--red-light); color: var(--red); }
+  .overview-card.questions .ov-icon { background: var(--purple-light); color: var(--purple); }
+
+  .ov-details {
+    display: flex;
+    flex-direction: column;
+  }
+  .ov-val {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .ov-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* Dashboard Grid layout */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media(max-width: 900px) {
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .card-panel h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text);
+    border-left: 4px solid var(--primary);
+    padding-left: 10px;
+  }
+  .card-panel p.sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+
+  /* Topic Mastery Progress Bars */
+  .topic-progress-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .topic-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .topic-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--surface3);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .progress-fill.colours { background: linear-gradient(to right, var(--red), var(--pink)); }
+  .progress-fill.shapes { background: linear-gradient(to right, var(--primary), var(--primary-dark)); }
+  .progress-fill.social { background: linear-gradient(to right, var(--purple), var(--purple-light)); }
+
+  /* Insights Panel */
+  .insight-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .insight-item {
+    background: var(--surface2);
+    border-left: 4px solid var(--green);
+    padding: 12px 16px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .insight-item:nth-child(even) {
+    border-left-color: var(--primary);
+  }
+
+  /* Badges display */
+  .badge-cabinet {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .badge-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: var(--transition);
+  }
+  .badge-card:hover {
+    transform: scale(1.02);
+  }
+  .badge-icon-large {
+    font-size: 32px;
+  }
+  .badge-details {
+    display: flex;
+    flex-direction: column;
+  }
+  .badge-name {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .badge-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+  }
+  .badge-date {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--primary);
+    text-transform: uppercase;
+  }
+
+  /* Table Style */
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .session-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+  }
+  .session-table th, .session-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .session-table th {
+    background: var(--surface2);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .session-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Empty State / Linking Control */
+  .linking-card {
+    max-width: 500px;
+    margin: 48px auto;
+    width: 100%;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .linking-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .linking-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+  }
+  
+  .link-form-row {
+    display: flex;
+    gap: 12px;
+  }
+  .link-input {
+    flex: 1;
+    padding: 12px 16px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    border: 1.5px solid var(--border-s);
+    border-radius: var(--radius-xs);
+    background: var(--surface2);
+    color: var(--text);
+    outline: none;
+    transition: var(--transition);
+  }
+  .link-input:focus {
+    border-color: var(--primary);
+  }
+  .btn-link {
+    padding: 12px 24px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(124,185,232,0.25);
+  }
+
+  .msg {
+    display: none;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 500;
+    align-items: center;
+    gap: 7px;
+    text-align: left;
+  }
+  .msg.err {
+    background: var(--red-light);
+    color: var(--red);
+    border: 1px solid rgba(239,107,107,.15);
+  }
+  .msg.ok {
+    background: var(--green-light);
+    color: var(--green);
+    border: 1px solid rgba(76,175,125,.15);
+  }
+  .msg.show {
+    display: flex;
+  }
+</style>
+</head>
+<body class="parent-page">
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🧠</div>
+    <div class="brand-text">
+      <span class="brand-name">Learn<span class="brand-accent">Adapt</span></span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="clockEl" class="clock">--:--:--</span>
+    <button class="btn-theme" id="themeToggle" onclick="toggleTheme()" title="Toggle dark/light mode">🌙</button>
+    <div class="user-badge">👤 Parent: {{ username }}</div>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</header>
+
+<!-- Empty State Panel (Link Child) -->
+<section id="emptyStateContainer" class="parent-container" style="display: none;">
+  <div class="linking-card">
+    <div style="font-size: 48px; margin-bottom: 12px;">👶</div>
+    <h2>No linked children found.</h2>
+    <p>Connect with your child's profile to track their progress, view achievements, and read helpful insights.</p>
+    
+    <form id="linkForm" onsubmit="handleLink(event)">
+      <div class="link-form-row">
+        <input type="text" class="link-input" id="childId" placeholder="Enter Child ID (e.g. ASD001)" required pattern="^[a-zA-Z0-9]+$" autocomplete="off"/>
+        <button type="submit" class="btn-link" id="submitBtn">Link Profile</button>
+      </div>
+    </form>
+    
+    <div class="msg err" id="errMsg"><span>⚠</span><span id="errTxt"></span></div>
+    <div class="msg ok" id="okMsg"><span>✓</span><span id="okTxt"></span></div>
+  </div>
+</section>
+
+<!-- Active Portal Container -->
+<section id="portalContainer" class="parent-container" style="display: none;">
+  
+  <!-- Portal Header & Selector -->
+  <div class="portal-header">
+    <div class="portal-header-title">
+      <h1 id="childHeaderName">Learning Progress Report</h1>
+      <p>A simple overview of your child's milestones, session activity, and learning achievements.</p>
+    </div>
+    
+    <div class="child-selector-wrap" id="selectorWrap" style="display: none;">
+      <span class="child-selector-label">Linked Children</span>
+      <select id="childSelect" class="child-select" onchange="onChildChanged(this.value)">
+        <!-- Filled dynamically -->
+      </select>
+    </div>
+  </div>
+
+  <!-- Encouraging Overview Summary Cards -->
+  <div class="overview-grid">
+    <div class="overview-card mastery">
+      <div class="ov-icon">📈</div>
+      <div class="ov-details">
+        <span class="ov-val" id="ovMastery">--</span>
+        <span class="ov-label">Learning Progress</span>
+      </div>
+    </div>
+    <div class="overview-card accuracy">
+      <div class="ov-icon">🎯</div>
+      <div class="ov-details">
+        <span class="ov-val" id="ovAccuracy">--</span>
+        <span class="ov-label">Question Accuracy</span>
+      </div>
+    </div>
+    <div class="overview-card sessions">
+      <div class="ov-icon">🏆</div>
+      <div class="ov-details">
+        <span class="ov-val" id="ovSessions">--</span>
+        <span class="ov-label">Sessions Completed</span>
+      </div>
+    </div>
+    <div class="overview-card questions">
+      <div class="ov-icon">📝</div>
+      <div class="ov-details">
+        <span class="ov-val" id="ovQuestions">--</span>
+        <span class="ov-label">Questions Solved</span>
+      </div>
+    </div>
+    <div class="overview-card streak">
+      <div class="ov-icon">🔥</div>
+      <div class="ov-details">
+        <span class="ov-val" id="ovStreak">--</span>
+        <span class="ov-label">Focus Streak</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Details Grid -->
+  <div class="dashboard-grid">
+    
+    <!-- Left Column: Topic Progress & Learning Insights -->
+    <div class="panel-left" style="display: flex; flex-direction: column; gap: 24px;">
+      
+      <!-- Topic Mastery -->
+      <div class="card-panel">
+        <h2>Learning Area Progress</h2>
+        <p class="sub">Progress scores in core focus topics representing developmental milestones.</p>
+        
+        <div class="topic-progress-wrapper">
+          <div class="topic-row">
+            <div class="topic-header">
+              <span>🎨 Colours</span>
+              <span id="pctColours">0%</span>
+            </div>
+            <div class="progress-track"><div id="barColours" class="progress-fill colours" style="width: 0%"></div></div>
+          </div>
+          <div class="topic-row">
+            <div class="topic-header">
+              <span>🔷 Shapes</span>
+              <span id="pctShapes">0%</span>
+            </div>
+            <div class="progress-track"><div id="barShapes" class="progress-fill shapes" style="width: 0%"></div></div>
+          </div>
+          <div class="topic-row">
+            <div class="topic-header">
+              <span>🤝 Social Recognition</span>
+              <span id="pctSocial">0%</span>
+            </div>
+            <div class="progress-track"><div id="barSocial" class="progress-fill social" style="width: 0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Encouraging Insights -->
+      <div class="card-panel" style="flex: 1;">
+        <h2>Learning Insights</h2>
+        <p class="sub">Observations and encouraging summaries compiled from recent play sessions.</p>
+        
+        <div class="insight-list" id="insightsList">
+          <!-- Filled dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Badge cabinet -->
+    <div class="panel-right">
+      <div class="card-panel" style="height: 100%;">
+        <h2>Earned Milestones & Achievements</h2>
+        <p class="sub">Celebratory awards celebrating your child's consistency and learning milestones.</p>
+        
+        <div class="badge-cabinet" id="badgesContainer">
+          <!-- Filled dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session History Log -->
+  <div class="card-panel">
+    <h2>Recent Activity Reports</h2>
+    <p class="sub">Summary logs of play session durations, accuracy levels, and focus engagement.</p>
+    
+    <div class="table-scroll">
+      <table class="session-table">
+        <thead>
+          <tr>
+            <th>Session Date</th>
+            <th>Duration</th>
+            <th>Questions Answered</th>
+            <th>Accuracy</th>
+            <th>Emotion Summary</th>
+          </tr>
+        </thead>
+        <tbody id="sessionHistoryBody">
+          <!-- Filled dynamically -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   Theme Toggle & Clock
+   ═══════════════════════════════════════════════════ */
+function toggleTheme() {
+  var html = document.documentElement;
+  var current = html.getAttribute('data-theme') || 'light';
+  var next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('asd-theme', next);
+  document.getElementById('themeToggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+setInterval(() => {
+  document.getElementById('clockEl').textContent = new Date().toLocaleTimeString('en-IN');
+}, 1000);
+document.getElementById('clockEl').textContent = new Date().toLocaleTimeString('en-IN');
+
+/* ═══════════════════════════════════════════════════
+   Onboarding Link Child Account
+   ═══════════════════════════════════════════════════ */
+function handleLink(e) {
+  e.preventDefault();
+  var btn = document.getElementById('submitBtn');
+  var eE = document.getElementById('errMsg'), eT = document.getElementById('errTxt');
+  var oE = document.getElementById('okMsg'), oT = document.getElementById('okTxt');
+  var childId = document.getElementById('childId').value.trim().toUpperCase();
+  
+  eE.classList.remove('show');
+  oE.classList.remove('show');
+  btn.disabled = true;
+  
+  fetch('/api/parent/link-child', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ child_id: childId })
+  })
+  .then(function(r) {
+    if (r.status === 401) { window.location.href = '/login'; return; }
+    return r.json().then(function(data) {
+      if (!r.ok) {
+        throw new Error(data.error || 'Linking failed.');
+      }
+      return data;
+    });
+  })
+  .then(function(data) {
+    btn.disabled = false;
+    document.getElementById('childId').value = '';
+    oT.textContent = 'Child ' + (data.child_name || '') + ' linked successfully!';
+    oE.classList.add('show');
+    loadLinkedChildren();
+  })
+  .catch(function(err) {
+    btn.disabled = false;
+    eT.textContent = err.message || 'Could not connect to server.';
+    eE.classList.add('show');
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   Load Linked Children & Selection
+   ═══════════════════════════════════════════════════ */
+let linkedChildren = [];
+let currentChildId = null;
+
+function loadLinkedChildren() {
+  fetch('/api/parent/children', { headers: { 'Accept': 'application/json' } })
+    .then(r => {
+      if (r.status === 401) { window.location.href = '/login'; return; }
+      return r.json();
+    })
+    .then(data => {
+      linkedChildren = data || [];
+      
+      const emptyState = document.getElementById('emptyStateContainer');
+      const portal = document.getElementById('portalContainer');
+      const selectorWrap = document.getElementById('selectorWrap');
+      const childSelect = document.getElementById('childSelect');
+      
+      if (linkedChildren.length === 0) {
+        emptyState.style.display = 'block';
+        portal.style.display = 'none';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      portal.style.display = 'block';
+      
+      if (linkedChildren.length === 1) {
+        selectorWrap.style.display = 'none';
+        currentChildId = linkedChildren[0].child_id;
+        loadChildProgress(currentChildId, linkedChildren[0].child_name);
+      } else {
+        selectorWrap.style.display = 'flex';
+        
+        // Populate select list
+        childSelect.innerHTML = '';
+        linkedChildren.forEach(child => {
+          const opt = document.createElement('option');
+          opt.value = child.child_id;
+          opt.textContent = child.child_name + ' (' + child.child_id + ')';
+          childSelect.appendChild(opt);
+        });
+        
+        // Select first child by default or keep current if valid
+        const stillExists = linkedChildren.some(c => c.child_id === currentChildId);
+        if (!stillExists) {
+          currentChildId = linkedChildren[0].child_id;
+        }
+        childSelect.value = currentChildId;
+        const currentName = linkedChildren.find(c => c.child_id === currentChildId).child_name;
+        loadChildProgress(currentChildId, currentName);
+      }
+    })
+    .catch(err => console.error('Error loading linked children:', err));
+}
+
+function onChildChanged(childId) {
+  currentChildId = childId;
+  const child = linkedChildren.find(c => c.child_id === childId);
+  const childName = child ? child.child_name : '';
+  loadChildProgress(childId, childName);
+}
+
+/* ═══════════════════════════════════════════════════
+   Load Child Progress Details
+   ═══════════════════════════════════════════════════ */
+function loadChildProgress(childId, childName) {
+  document.getElementById('childHeaderName').textContent = `Learning Progress Report: ${childName}`;
+  
+  // Set placeholders
+  document.getElementById('ovMastery').textContent = '--';
+  document.getElementById('ovAccuracy').textContent = '--';
+  document.getElementById('ovSessions').textContent = '--';
+  document.getElementById('ovQuestions').textContent = '--';
+  document.getElementById('ovStreak').textContent = '--';
+  
+  // 1. Fetch child overview & topic progress & insights
+  fetch('/api/parent/progress/' + childId, { headers: { 'Accept': 'application/json' } })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) throw new Error(data.error);
+      
+      document.getElementById('ovMastery').textContent = data.overall_mastery + '%';
+      document.getElementById('ovAccuracy').textContent = data.accuracy + '%';
+      document.getElementById('ovSessions').textContent = data.session_count + ' Completed';
+      document.getElementById('ovQuestions').textContent = data.questions_completed + ' Answered';
+      document.getElementById('ovStreak').textContent = data.current_streak + ' 🔥';
+      
+      // Topic mastery bars
+      document.getElementById('pctColours').textContent = (data.topic_progress.Colours || 0) + '%';
+      document.getElementById('barColours').style.width = (data.topic_progress.Colours || 0) + '%';
+      
+      document.getElementById('pctShapes').textContent = (data.topic_progress.Shapes || 0) + '%';
+      document.getElementById('barShapes').style.width = (data.topic_progress.Shapes || 0) + '%';
+      
+      document.getElementById('pctSocial').textContent = (data.topic_progress["Social Recognition"] || 0) + '%';
+      document.getElementById('barSocial').style.width = (data.topic_progress["Social Recognition"] || 0) + '%';
+      
+      // Insights rendering
+      const insightsList = document.getElementById('insightsList');
+      insightsList.innerHTML = '';
+      if (!data.insights || data.insights.length === 0) {
+        insightsList.innerHTML = '<div class="insight-item">No insights compiled yet. Encourage your child to start a session!</div>';
+      } else {
+        data.insights.forEach(insight => {
+          const item = document.createElement('div');
+          item.className = 'insight-item';
+          item.textContent = insight;
+          insightsList.appendChild(item);
+        });
+      }
+    })
+    .catch(err => console.error('Error fetching progress data:', err));
+    
+  // 2. Fetch session history table
+  fetch('/api/parent/sessions/' + childId, { headers: { 'Accept': 'application/json' } })
+    .then(r => r.json())
+    .then(sessions => {
+      const tbody = document.getElementById('sessionHistoryBody');
+      tbody.innerHTML = '';
+      
+      if (!sessions || sessions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--muted);">No learning activity logged yet.</td></tr>';
+      } else {
+        sessions.forEach(s => {
+          const date = new Date(s.session_date);
+          const dateStr = formatDate(date);
+          const durationStr = formatDuration(s.duration);
+          
+          const emojis = { Happy: '😊', Neutral: '😐', Sad: '😢', Angry: '😠' };
+          const emoEmoji = emojis[s.dominant_emotion] || '😐';
+          
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${dateStr}</td>
+            <td>${durationStr}</td>
+            <td>${s.questions_answered} Questions</td>
+            <td style="font-weight: 600; color: ${s.accuracy >= 75 ? 'var(--green)' : s.accuracy >= 50 ? 'var(--amber)' : 'var(--red)'}">${s.accuracy}% Accuracy</td>
+            <td>${emoEmoji} ${s.dominant_emotion}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    })
+    .catch(err => console.error('Error fetching session data:', err));
+    
+  // 3. Fetch achievements / badges cabinet
+  fetch('/api/parent/badges/' + childId, { headers: { 'Accept': 'application/json' } })
+    .then(r => r.json())
+    .then(badges => {
+      const container = document.getElementById('badgesContainer');
+      container.innerHTML = '';
+      
+      if (!badges || badges.length === 0) {
+        container.innerHTML = '<span class="no-badges">No badges unlocked yet. Keep playing to earn stars and achievements! 🌟</span>';
+      } else {
+        badges.forEach(b => {
+          const card = document.createElement('div');
+          card.className = 'badge-card';
+          card.innerHTML = `
+            <div class="badge-icon-large">${b.icon}</div>
+            <div class="badge-details">
+              <span class="badge-name">${b.name}</span>
+              <span class="badge-desc">${b.desc}</span>
+              <span class="badge-date">Earned: ${b.earned_date}</span>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+    })
+    .catch(err => console.error('Error fetching badges data:', err));
+}
+
+function formatDate(date) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const d = date.getDate();
+  const m = months[date.getMonth()];
+  const y = date.getFullYear();
+  return `${d} ${m} ${y}`;
+}
+
+function formatDuration(secs) {
+  if (!secs) return '0 mins';
+  const m = Math.floor(secs / 60);
+  if (m === 0) return 'Under a min';
+  return m === 1 ? '1 min' : `${m} mins`;
+}
+
+// Initial load
+loadLinkedChildren();
+</script>
+</body>
+</html>

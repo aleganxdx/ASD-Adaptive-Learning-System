@@ -1,0 +1,176 @@
+/*
+ * style.css — ASD Adaptive Learning System
+ * ==========================================
+ * Complete dashboard stylesheet.
+ * Extracted from inline <style> in index.html for clean separation.
+ */
+
+/* ── Design Tokens ────────────────────────────────────────────────────────── */
+:root {
+  --bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;
+  --border:rgba(0,0,0,0.08);--border-s:rgba(0,0,0,0.14);
+  --text:#1a1a1a;--muted:#6b6b6b;
+  --accent:#5c6bc0;--accent-l:#e8eaf6;
+  --green:#1b6e4b;--green-l:#e0f2eb;
+  --amber:#92400e;--amber-l:#fef3c7;
+  --red:#991b1b;--red-l:#fee2e2;
+  --purple:#6d28d9;--purple-l:#ede9fe;
+  --r:14px;--rs:8px;
+}
+
+/* ── Reset ────────────────────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px}
+.brand-name{font-weight:600;font-size:15px}
+.brand-name span{color:var(--accent)}
+.hright{display:flex;align-items:center;gap:14px}
+.live-badge{display:flex;align-items:center;gap:6px;background:var(--green-l);color:var(--green);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+.btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:7px 18px;border-radius:var(--rs);border:1px solid var(--border-s);cursor:pointer;background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-p:hover{background:#4a5ab0}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── Layout ───────────────────────────────────────────────────────────────── */
+.dashboard-grid{display:grid;grid-template-columns:1fr 2fr 1.2fr;gap:24px;min-height:calc(100vh - 58px)}
+
+/* Column styles */
+.col-left,.col-right{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;overflow-y:auto}
+.col-center{overflow-y:auto;padding:22px;background:var(--bg)}
+
+/* Retain old .layout in case of fallback */
+.layout{display:grid;grid-template-columns:250px 1fr 272px;min-height:calc(100vh - 58px)}
+
+/* ── Sidebar ──────────────────────────────────────────────────────────────── */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:20px 0;overflow-y:auto}
+.ss{padding:0 18px;margin-bottom:24px}
+.slabel{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+.profile{background:var(--surface2);border-radius:var(--r);padding:14px;text-align:center}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--accent-l);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.pname{font-weight:600;font-size:14px;margin-bottom:2px}
+.psub{font-size:11px;color:var(--muted)}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.pstat{background:var(--surface);border-radius:7px;padding:7px;text-align:center}
+.psv{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--accent);line-height:1}
+.psk{font-size:10px;color:var(--muted);margin-top:2px}
+
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:var(--rs);margin:2px 4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:background .12s}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-l);color:var(--accent)}
+
+/* ── Main Content ─────────────────────────────────────────────────────────── */
+.main{overflow-y:auto;padding:22px;background:var(--bg)}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.pt{font-size:19px;font-weight:600;letter-spacing:-.3px}
+.ps{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── Stat Cards ───────────────────────────────────────────────────────────── */
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px 17px;position:relative}
+.scl{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.scv{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;line-height:1}
+.scv.g{color:var(--green)}.scv.a{color:var(--amber)}.scv.ac{color:var(--accent)}
+.scs{font-size:11px;color:var(--muted);margin-top:5px}
+.sci{position:absolute;top:13px;right:13px;font-size:19px}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.ct{font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.ctsub{font-size:11px;color:var(--muted);font-weight:400}
+
+/* ── Emotion Chips ────────────────────────────────────────────────────────── */
+.erow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.echip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 11px;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;cursor:pointer;transition:all .15s;min-width:66px}
+.echip:hover,.echip.active{border-color:var(--accent);background:var(--accent-l)}
+.eico{font-size:20px}.ename{font-size:10px;font-weight:600;color:var(--muted)}.epct{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent)}
+
+/* ── Attention Ring ───────────────────────────────────────────────────────── */
+.ring-wrap{position:relative;width:110px;height:110px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rpct{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;line-height:1}
+.rlbl{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* ── Info Rows ────────────────────────────────────────────────────────────── */
+.arow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)}
+.arow:last-child{border-bottom:none}
+.ak{font-size:12px;color:var(--muted)}.av{font-size:12px;font-weight:600}
+.av.g{color:var(--green)}.av.a{color:var(--amber)}.av.r{color:var(--red)}
+
+/* ── Charts ───────────────────────────────────────────────────────────────── */
+.chart-wrap{position:relative;height:175px}
+
+/* ── DKT Grid ─────────────────────────────────────────────────────────────── */
+.dkt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tcard{border:1px solid var(--border);border-radius:9px;padding:10px;text-align:center;cursor:pointer;transition:all .15s}
+.tcard:hover{border-color:var(--accent)}
+.tname{font-size:10px;font-weight:600;margin-bottom:5px}
+.tbar{background:var(--surface2);border-radius:3px;height:5px;overflow:hidden;margin-bottom:3px}
+.tfill{height:100%;border-radius:3px;transition:width 1s ease}
+.tpct{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace}
+
+/* ── Recommendation Boxes ─────────────────────────────────────────────────── */
+.rbox{border:1px solid var(--border);border-radius:9px;padding:12px;display:flex;gap:11px;align-items:flex-start;transition:all .3s;margin-bottom:9px}
+.rbox.ar{border-color:var(--accent);background:var(--accent-l)}
+.rico{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:var(--surface2)}
+.rh{font-size:12px;font-weight:600;margin-bottom:2px}
+.rb{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* ── Event Log ────────────────────────────────────────────────────────────── */
+.log-list{max-height:170px;overflow-y:auto}
+.log-list::-webkit-scrollbar{width:3px}
+.log-list::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:2px}
+.le{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border);animation:fs .3s ease}
+@keyframes fs{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.le:last-child{border-bottom:none}
+.lt{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;padding-top:2px}
+.ld{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.lm{font-size:11px;line-height:1.4}
+
+/* ── Right Panel ──────────────────────────────────────────────────────────── */
+.rpanel{background:var(--surface);border-left:1px solid var(--border);padding:20px 18px;overflow-y:auto}
+.psec{margin-bottom:24px}
+.ptitle{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+
+/* ── Camera Box ───────────────────────────────────────────────────────────── */
+.cambox{background:#0d0d0d;border-radius:10px;aspect-ratio:4/3;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.cam-off{color:rgba(255,255,255,.3);text-align:center;font-size:12px}
+.cam-img{width:100%;height:100%;object-fit:cover;display:none;border-radius:10px}
+.cam-rec{position:absolute;top:8px;left:8px;font-size:9px;font-family:'DM Mono',monospace;color:#4caf50;display:none}
+.cbtn{flex:1;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:7px;border-radius:7px;border:1px solid var(--border-s);cursor:pointer;background:var(--surface);transition:all .12s;text-align:center}
+.cbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cbtn:hover:not(.on){background:var(--surface2)}
+
+/* ── Voice Visualizer ─────────────────────────────────────────────────────── */
+.vwrap{display:flex;align-items:flex-end;gap:2px;height:38px;background:var(--surface2);border-radius:7px;padding:5px 8px;margin-bottom:5px}
+.vb{flex:1;border-radius:2px;background:var(--accent-l);transition:height .12s;min-height:3px}
+
+/* ── Performance Metrics ──────────────────────────────────────────────────── */
+.pm{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.pmi{font-size:15px;width:22px;text-align:center}
+.pminfo{flex:1}
+.pmlabel{font-size:11px;color:var(--muted)}
+.pmbar{background:var(--surface2);border-radius:3px;height:4px;margin-top:3px;overflow:hidden}
+.pmfill{height:100%;border-radius:3px;transition:width .8s ease}
+.pmval{font-size:11px;font-family:'DM Mono',monospace;color:var(--accent)}
+
+/* ── Content Block ────────────────────────────────────────────────────────── */
+.cblock{border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.cbhead{background:var(--surface2);padding:9px 12px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+.cbbody{padding:10px 12px;font-size:11px;color:var(--muted);line-height:1.6}
+.dpill{font-size:10px;font-weight:600;padding:2px 7px;border-radius:9px;margin-left:auto}
+.de{background:var(--green-l);color:var(--green)}.dm{background:var(--amber-l);color:var(--amber)}.dh{background:var(--red-l);color:var(--red)}
+
+/* ── Connection Status ────────────────────────────────────────────────────── */
+.conn-status{display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;border-radius:7px;background:var(--surface2);margin-bottom:10px}
+.cs-dot{width:8px;height:8px;border-radius:50%}

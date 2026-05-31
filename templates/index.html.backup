@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ASD Adaptive Learning System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🧠</div>
+    <div>
+      <div class="brand-name">Learn<span>Adapt</span> <span style="font-size:11px;color:var(--muted);font-weight:400">· ASD Learning System</span></div>
+    </div>
+  </div>
+  <div class="hright">
+    <span id="clockEl" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">--:--:--</span>
+    <div class="live-badge"><div class="dot"></div> <span id="sessionLabel">Ready</span></div>
+    <button class="btn btn-p" id="startBtn" onclick="startSession()">▶ Start Session</button>
+    <button class="btn" id="stopBtn" onclick="stopSession()" disabled>■ Stop</button>
+    <span style="font-size:12px;color:var(--muted);font-weight:500">👤 {{ username }}</span>
+    <a href="/logout" class="btn" style="text-decoration:none;font-size:12px">⎋ Logout</a>
+  </div>
+</header>
+
+<div class="dashboard-grid">
+
+  <!-- SIDEBAR -->
+  <section class="col-left" id="leftPanel">
+  <div class="psec">
+    <div class="ptitle">Live Camera Feed</div>
+    <div class="cambox" id="camBox">
+      <div class="cam-off" id="camOff">📷<br>Camera Offline</div>
+      <img id="camImg" class="cam-img" alt="Live feed"/>
+      <div class="cam-rec" id="camRec">● REC · FPS:~10</div>
+    </div>
+    <div style="display:flex;gap:7px;">
+      <div class="cbtn on" id="cStartBtn" onclick="startSession()">Start Camera</div>
+      <div class="cbtn" id="cStopBtn" onclick="stopSession()">Stop</div>
+    </div>
+  </div>
+</section>
+    <div class="ss">
+      <div class="slabel">Student</div>
+      <div class="profile">
+        <div class="avatar">👤</div>
+        <div class="pname">{{ username }}</div>
+        <div class="psub">Active Session · ASD Learning System</div>
+        <div class="pstats">
+          <div class="pstat"><div class="psv" id="sbAtt">--</div><div class="psk">Attention</div></div>
+          <div class="pstat"><div class="psv">14</div><div class="psk">Sessions</div></div>
+          <div class="pstat"><div class="psv" id="sbEng">--</div><div class="psk">Engaged%</div></div>
+          <div class="pstat"><div class="psv" id="sbAlerts">0</div><div class="psk">Alerts</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ss">
+      <div class="slabel">Navigation</div>
+      <div class="nav-item active">📊 Dashboard</div>
+      <div class="nav-item">😊 Emotion Analysis</div>
+      <div class="nav-item">📚 Learning Content</div>
+      <div class="nav-item">📈 Progress Report</div>
+      <div class="nav-item">⚙️ Settings</div>
+    </div>
+    <div class="ss">
+      <div class="slabel">Backend Status</div>
+      <div class="conn-status" id="connStatus">
+        <div class="cs-dot" id="csDot" style="background:var(--muted)"></div>
+        <span id="csText">Not connected</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.8">
+        <div>Model: <span style="color:var(--text);font-weight:500">emotion_model.h5</span></div>
+        <div>Detector: <span style="color:var(--text);font-weight:500">Haar Cascade</span></div>
+        <div>Input: <span style="color:var(--text);font-weight:500">48×48 grayscale</span></div>
+        <div>Classes: <span style="color:var(--text);font-weight:500">4 emotions (optimized)</span></div>
+        <div>API: <span style="color:var(--text);font-weight:500">localhost:5000</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <section class="col-center" id="centerPanel"><main class="main">
+    <div class="ph">
+      <div>
+        <div class="pt">Real-Time Monitoring Dashboard</div>
+        <div class="ps">Live data from emotion_model.h5 · 4-class CNN · Haar Cascade · Flask API</div>
+      </div>
+      <button class="btn" onclick="exportCSV()">↓ Export Report</button>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="srow">
+      <div class="sc">
+        <div class="sci">🎯</div>
+        <div class="scl">Attention Score</div>
+        <div class="scv ac" id="attScore">--</div>
+        <div class="scs" id="attStatus">Start session to monitor</div>
+      </div>
+      <div class="sc">
+        <div class="sci">😊</div>
+        <div class="scl">Detected Emotion</div>
+        <div class="scv" id="emoDisplay" style="font-size:18px;padding-top:3px">-- --</div>
+        <div class="scs" id="emoConf">Confidence: --</div>
+      </div>
+      <div class="sc">
+        <div class="sci">📖</div>
+        <div class="scl">Content Mode</div>
+        <div class="scv g" id="contentLevel">--</div>
+        <div class="scs" id="contentType">Waiting...</div>
+      </div>
+    </div>
+
+    <!-- Emotion chips + ring -->
+    <div class="card">
+      <div class="ct">Facial Emotion Recognition <span class="ctsub">FER2013 CNN · 4-class optimized model</span></div>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <div class="erow" id="eChips">
+          <div class="echip" data-e="Happy"><span class="eico">😊</span><span class="ename">Happy</span><span class="epct" id="ep-Happy">0%</span></div>
+          <div class="echip" data-e="Neutral"><span class="eico">😐</span><span class="ename">Neutral</span><span class="epct" id="ep-Neutral">0%</span></div>
+          <div class="echip" data-e="Sad"><span class="eico">😢</span><span class="ename">Sad</span><span class="epct" id="ep-Sad">0%</span></div>
+          <div class="echip" data-e="Angry"><span class="eico">😠</span><span class="ename">Angry</span><span class="epct" id="ep-Angry">0%</span></div>
+        </div>
+        <div style="flex-shrink:0">
+          <div class="ring-wrap">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="#f0efe9" stroke-width="9"/>
+              <circle id="attRing" cx="55" cy="55" r="46" fill="none" stroke="#5c6bc0" stroke-width="9"
+                stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"
+                style="transition:stroke-dashoffset .8s ease,stroke .4s"/>
+            </svg>
+            <div class="ring-center">
+              <div class="rpct" id="ringPct">0%</div>
+              <div class="rlbl">Attention</div>
+            </div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:150px">
+          <div class="arow"><span class="ak">Face detected</span><span class="av" id="aFace">--</span></div>
+          <div class="arow"><span class="ak">Engagement</span><span class="av" id="aEng">--</span></div>
+          <div class="arow"><span class="ak">Session time</span><span class="av ac" id="aTime">00:00</span></div>
+          <div class="arow"><span class="ak">Engaged %</span><span class="av g" id="aEngPct">--%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live chart -->
+    <div class="card">
+      <div class="ct">Live Attention Timeline <span class="ctsub">Real model output · updates every 500ms</span></div>
+      <div class="chart-wrap"><canvas id="attChart"></canvas></div>
+    </div>
+
+    <!-- DKT -->
+    <div class="card">
+      <div class="ct">Deep Knowledge Tracing <span class="ctsub">Topic mastery prediction</span></div>
+      <div class="dkt-grid">
+        <div class="tcard"><div class="tname">Numbers 1-10</div><div class="tbar"><div class="tfill" style="width:82%;background:#5c6bc0"></div></div><div class="tpct">82%</div></div>
+        <div class="tcard"><div class="tname">Basic Shapes</div><div class="tbar"><div class="tfill" style="width:65%;background:#1b6e4b"></div></div><div class="tpct">65%</div></div>
+        <div class="tcard"><div class="tname">Colors</div><div class="tbar"><div class="tfill" style="width:91%;background:#6d28d9"></div></div><div class="tpct">91%</div></div>
+        <div class="tcard"><div class="tname">Addition</div><div class="tbar"><div class="tfill" style="width:44%;background:#92400e"></div></div><div class="tpct">44%</div></div>
+        <div class="tcard"><div class="tname">Animals</div><div class="tbar"><div class="tfill" style="width:73%;background:#5c6bc0"></div></div><div class="tpct">73%</div></div>
+        <div class="tcard"><div class="tname">Letters A-Z</div><div class="tbar"><div class="tfill" style="width:58%;background:#991b1b"></div></div><div class="tpct">58%</div></div>
+        <div class="tcard"><div class="tname">Patterns</div><div class="tbar"><div class="tfill" style="width:37%;background:#92400e"></div></div><div class="tpct">37%</div></div>
+        <div class="tcard"><div class="tname">Sight Words</div><div class="tbar"><div class="tfill" style="width:29%;background:#991b1b"></div></div><div class="tpct">29%</div></div>
+      </div>
+    </div>
+
+    <!-- Contextual bandit -->
+    <div class="card">
+      <div class="ct">Contextual Bandit — Adaptive Content <span class="ctsub">Auto-switches based on live emotion</span></div>
+      <div class="rbox ar" id="rb0"><div class="rico">🖼️</div><div><div class="rh">Visual Flashcards</div><div class="rb" id="rbDesc">Waiting for emotion detection...</div></div></div>
+      <div class="rbox" id="rb1"><div class="rico">🔊</div><div><div class="rh">Short Audio Prompt</div><div class="rb">Triggered when attention drops. Plays gentle tone + encouraging question.</div></div></div>
+      <div class="rbox" id="rb2"><div class="rico">🧘</div><div><div class="rh">Calm Mode</div><div class="rb">Activated on sad/angry. Soft colors, slow pace, no sudden sounds.</div></div></div>
+    </div>
+
+    <!-- Log -->
+    <div class="card">
+      <div class="ct">Session Event Log</div>
+      <div class="log-list" id="logList">
+        <div class="le"><div class="lt">--:--</div><div class="ld" style="background:var(--muted)"></div><div class="lm">Click "Start Session" to begin live monitoring with your AI model.</div></div>
+      </div>
+    </div>
+  </main>
+
+  <section class="col-right" id="rightPanel">
+  <div class="psec">
+    <div class="ptitle">Voice Tone (Wav2Vec2)</div>
+    <div class="vwrap" id="vwrap">
+      <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);text-align:center" id="vLabel">Not active</div>
+  </div>
+  <div class="psec">
+    <div class="ptitle">Performance Tracking</div>
+    <div class="pm"><div class="pmi">⚡</div><div class="pminfo"><div class="pmlabel">Task Accuracy</div><div class="pmbar"><div class="pmfill" style="width:62%;background:#5c6bc0"></div></div></div><div class="pmval">62%</div></div>
+    <div class="pm"><div class="pmi">⏱️</div><div class="pminfo"><div class="pmlabel">Avg Response Time</div><div class="pmbar"><div class="pmfill" style="width:55%;background:#1b6e4b"></div></div></div><div class="pmval">4.2s</div></div>
+    <div class="pm"><div class="pmi">🎯</div><div class="pminfo"><div class="pmlabel">Session Engagement</div><div class="pmbar"><div class="pmfill" id="engBar" style="width:0%;background:#92400e"></div></div></div><div class="pmval" id="engPctVal">0%</div></div>
+  </div>
+  <div class="psec">
+    <div class="ptitle">Current Content Block</div>
+    <div class="cblock">
+      <div class="cbhead"><span id="cbIcon">🖼️</span><span id="cbTitle">Waiting...</span><span class="dpill de" id="cbDiff">Easy</span></div>
+      <div class="cbbody" id="cbBody">Start session to load adaptive content.</div>
+    </div>
+  </div>
+  <div class="psec">
+    <div class="ptitle">AI Pipeline</div>
+    <div style="font-size:11px;color:var(--muted);line-height:2">
+      <div><span style="color:var(--green)">●</span> FER CNN — emotion_model.h5 (trained)</div>
+      <div><span style="color:var(--green)">●</span> Haar Cascade — face detection</div>
+      <div><span style="color:var(--amber)">●</span> Wav2Vec2 — voice (planned)</div>
+      <div><span style="color:var(--accent)">●</span> DKT — knowledge tracing</div>
+      <div><span style="color:var(--purple)">●</span> Contextual Bandit — content policy</div>
+    </div>
+  </div>
+</section>
+  
+
+    <div class="psec">
+      <div class="ptitle">Live Camera Feed</div>
+      <div class="cambox" id="camBox">
+        <div class="cam-off" id="camOff">📷<br>Camera Offline</div>
+        <img id="camImg" class="cam-img" alt="Live feed"/>
+        <div class="cam-rec" id="camRec">● REC · FPS:~10</div>
+      </div>
+      <div style="display:flex;gap:7px">
+        <div class="cbtn on" id="cStartBtn" onclick="startSession()">Start Camera</div>
+        <div class="cbtn" id="cStopBtn" onclick="stopSession()">Stop</div>
+      </div>
+    </div>
+
+    <div class="psec">
+      <div class="ptitle">Voice Tone (Wav2Vec2)</div>
+      <div class="vwrap" id="vwrap">
+        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:center" id="vLabel">Not active</div>
+    </div>
+
+    <div class="psec">
+      <div class="ptitle">Performance Tracking</div>
+      <div class="pm"><div class="pmi">⚡</div><div class="pminfo"><div class="pmlabel">Task Accuracy</div><div class="pmbar"><div class="pmfill" style="width:62%;background:#5c6bc0"></div></div></div><div class="pmval">62%</div></div>
+      <div class="pm"><div class="pmi">⏱️</div><div class="pminfo"><div class="pmlabel">Avg Response Time</div><div class="pmbar"><div class="pmfill" style="width:55%;background:#1b6e4b"></div></div></div><div class="pmval">4.2s</div></div>
+      <div class="pm"><div class="pmi">🎯</div><div class="pminfo"><div class="pmlabel">Session Engagement</div><div class="pmbar"><div class="pmfill" id="engBar" style="width:0%;background:#92400e"></div></div></div><div class="pmval" id="engPctVal">0%</div></div>
+    </div>
+
+    <div class="psec">
+      <div class="ptitle">Current Content Block</div>
+      <div class="cblock">
+        <div class="cbhead">
+          <span id="cbIcon">🖼️</span>
+          <span id="cbTitle">Waiting...</span>
+          <span class="dpill de" id="cbDiff">Easy</span>
+        </div>
+        <div class="cbbody" id="cbBody">Start session to load adaptive content.</div>
+      </div>
+    </div>
+
+    <div class="psec">
+      <div class="ptitle">AI Pipeline</div>
+      <div style="font-size:11px;color:var(--muted);line-height:2">
+        <div><span style="color:var(--green)">●</span> FER CNN — emotion_model.h5 (trained)</div>
+        <div><span style="color:var(--green)">●</span> Haar Cascade — face detection</div>
+        <div><span style="color:var(--amber)">●</span> Wav2Vec2 — voice (planned)</div>
+        <div><span style="color:var(--accent)">●</span> DKT — knowledge tracing</div>
+        <div><span style="color:var(--purple)">●</span> Contextual Bandit — content policy</div>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
