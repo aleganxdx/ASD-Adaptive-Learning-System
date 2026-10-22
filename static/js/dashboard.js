@@ -15,6 +15,7 @@ let chart = null;
 let logCleared = false;
 let emotionCounts = {};
 let sessionData = [];
+let lastRecordedTime = null;
 
 // ── Helper: fetch with JSON Accept header (fixes auth redirect issue) ─────
 function apiFetch(url, opts) {
@@ -56,6 +57,7 @@ function startSession() {
     .then(() => {
         // Reset UI metrics to avoid stale values from previous sessions
         sessionData = [];
+        lastRecordedTime = null;
         safeSetText('attScore', '0%');
         safeSetText('aFace', '❌ No');
         safeSetClass('aFace', 'av r');
@@ -347,6 +349,17 @@ function updateUI(d) {
   const streak = d.streak != null ? d.streak : 0;
   const mastery = d.mastery != null ? d.mastery : 0;
   const difficulty = d.difficulty || 'Easy';
+
+  // Accumulate session log data (once per second to prevent duplicate entries from 500ms polling)
+  if (d.camera_running && d.session_time && d.session_time !== lastRecordedTime) {
+    lastRecordedTime = d.session_time;
+    sessionData.push({
+      time: d.session_time,
+      emotion: emo,
+      attention: att,
+      engagement: d.engagement || (att >= 50 ? 'engaged' : 'disengaged')
+    });
+  }
 
   // Safely update DOM targets (left camera overlay)
   safeSetText('attScore', att + '%');

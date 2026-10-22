@@ -102,20 +102,23 @@ def init_question_engine(_db):
     
     # Check if existing questions table schema is old (uses integer primary key 'id' instead of 'question_id')
     try:
-        from sqlalchemy import inspect
-        inspector = inspect(_db.engine)
-        if "questions" in inspector.get_table_names():
-            columns = [c["name"] for c in inspector.get_columns("questions")]
-            if "question_id" not in columns:
-                print("[INFO] Old database schema detected. Dropping old tables to recreate...")
-                with _db.engine.begin() as conn:
-                    conn.execute(_db.text("DROP TABLE IF EXISTS question_attempts"))
-                    conn.execute(_db.text("DROP TABLE IF EXISTS questions"))
-                print("[INFO] Dropped old database tables successfully.")
-    except Exception as e:
-        print(f"[WARNING] Database check/drop failed: {e}")
+        from flask import current_app
+        if current_app:
+            from sqlalchemy import inspect
+            inspector = inspect(_db.engine)
+            if "questions" in inspector.get_table_names():
+                columns = [c["name"] for c in inspector.get_columns("questions")]
+                if "question_id" not in columns:
+                    print("[INFO] Old database schema detected. Dropping old tables to recreate...")
+                    with _db.engine.begin() as conn:
+                        conn.execute(_db.text("DROP TABLE IF EXISTS question_attempts"))
+                        conn.execute(_db.text("DROP TABLE IF EXISTS questions"))
+                    print("[INFO] Dropped old database tables successfully.")
+    except Exception:
+        pass
 
-    _build_models()
+    if Question is None:
+        _build_models()
 
 
 # ── BKT Update ─────────────────────────────────────────────────────────────────

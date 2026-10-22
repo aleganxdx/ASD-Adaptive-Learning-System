@@ -16,19 +16,27 @@ from app import app, db
 from auth import User, ChildProfile, ParentChildMap, TeacherChildMap, generate_child_id
 
 class TestRelationshipSystem(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not getattr(app, "_test_db_initialized", False):
+            from sqlalchemy.pool import StaticPool
+            app.config["TESTING"] = True
+            app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+            app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+                "connect_args": {"check_same_thread": False},
+                "poolclass": StaticPool,
+            }
+            app.extensions.pop("sqlalchemy", None)
+            db.init_app(app)
+            app._test_db_initialized = True
+
     def setUp(self):
-        # Configure app for testing
-        app.config["TESTING"] = True
-        # Use an in-memory database to avoid modifying users.db
-        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
         self.app_context = app.app_context()
         self.app_context.push()
-        
-        # Create all tables and run migrations
+        db.drop_all()
         db.create_all()
         from auth import run_migrations
         run_migrations(db)
-        
         self.client = app.test_client()
 
     def tearDown(self):

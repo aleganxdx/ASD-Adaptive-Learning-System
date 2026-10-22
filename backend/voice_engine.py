@@ -78,12 +78,21 @@ def predict_voice_emotion(audio_path, face_emotion=None):
     }
     
     if classifier == "MOCK":
-        return _predict_mock(face_emotion)
+        res = _predict_mock(face_emotion)
+        res["fallback"] = True
+        return res
         
     try:
         import soundfile as sf
         data, samplerate = sf.read(audio_path)
         
+        # Guard against empty audio data (0 frames)
+        if len(data) == 0:
+            print("[WARNING] Audio file contains 0 audio samples. Using safe fallback.")
+            res = _predict_mock(face_emotion)
+            res["fallback"] = True
+            return res
+            
         # Convert stereo to mono if necessary
         if len(data.shape) > 1:
             data = np.mean(data, axis=1)
@@ -104,16 +113,21 @@ def predict_voice_emotion(audio_path, face_emotion=None):
             if emotion not in ALLOWED_EMOTIONS:
                 emotion = "neutral"
                 
-            return {"emotion": emotion, "confidence": round(confidence, 2)}
+            return {"emotion": emotion, "confidence": round(confidence, 2), "fallback": False}
             
     except Exception as e:
-        print(f"[WARNING] Voice inference failed: {e}. Falling back to mock.")
+        print(f"[WARNING] Voice inference failed: {e}. Falling back to safe heuristic.")
+        res = _predict_mock(face_emotion)
+        res["fallback"] = True
+        return res
         
-    return _predict_mock(face_emotion)
+    res = _predict_mock(face_emotion)
+    res["fallback"] = True
+    return res
 
 
 def _predict_mock(face_emotion=None):
-    """Robust dynamic mock fallback for voice prediction."""
+    """Robust dynamic heuristic fallback for voice prediction."""
     import random
     
     if face_emotion:
@@ -123,7 +137,8 @@ def _predict_mock(face_emotion=None):
             if random.random() < 0.70:
                 return {
                     "emotion": face_emo,
-                    "confidence": round(random.uniform(0.65, 0.95), 2)
+                    "confidence": round(random.uniform(0.65, 0.95), 2),
+                    "fallback": True
                 }
                 
     # Random selection biased towards neutral
@@ -131,4 +146,4 @@ def _predict_mock(face_emotion=None):
     weights = [0.15, 0.60, 0.15, 0.10]
     emo = random.choices(emotions, weights=weights)[0]
     conf = random.uniform(0.50, 0.85)
-    return {"emotion": emo, "confidence": round(conf, 2)}
+    return {"emotion": emo, "confidence": round(conf, 2), "fallback": True}

@@ -46,6 +46,12 @@ bcrypt = Bcrypt(app)
 from auth import init_auth, login_required
 User = init_auth(app, db, bcrypt)
 
+# Initialize question engine models at module level (safe: only builds SQLAlchemy
+# model classes, does NOT create tables or seed data).
+# This ensures QuestionAttempt/ChildMastery are never None when routes run,
+# regardless of whether the app was started via __main__ or imported by tests.
+init_question_engine(db)
+
 # Grab references to shared lock and state from camera module
 _lock = get_lock()
 state = get_state()
@@ -109,8 +115,9 @@ def start_camera():
             "mastery": 0,
             "difficulty": "Easy",
         })
-    threading.Thread(target=start_camera_pipeline, daemon=True).start()
-    threading.Thread(target=session_timer, daemon=True).start()
+    if not app.config.get("TESTING"):
+        threading.Thread(target=start_camera_pipeline, daemon=True).start()
+        threading.Thread(target=session_timer, daemon=True).start()
     return jsonify({"status": "camera started"})
 
 
@@ -227,8 +234,16 @@ def handle_voice_emotion():
     if audio_file.filename == "":
         return jsonify({"success": False, "error": "No selected file"}), 400
 
+    # Defensive check: verify uploaded audio is not empty (< 44 bytes minimum for WAV header)
+    audio_file.seek(0, os.SEEK_END)
+    file_size = audio_file.tell()
+    audio_file.seek(0)
+    if file_size < 44:
+        return jsonify({"success": False, "error": "Empty or corrupted audio file provided"}), 400
+
+    import uuid
     temp_dir = tempfile.gettempdir()
-    temp_path = os.path.join(temp_dir, "uploaded_voice.wav")
+    temp_path = os.path.join(temp_dir, f"voice_{uuid.uuid4().hex}.wav")
     try:
         audio_file.save(temp_path)
         
@@ -239,6 +254,7 @@ def handle_voice_emotion():
         pred = predict_voice_emotion(temp_path, face_emotion=face_emo)
         voice_emo = pred["emotion"]
         voice_conf = pred["confidence"]
+        is_fallback = pred.get("fallback", False)
         
         f_emo = face_emo.capitalize() if face_emo else "Neutral"
         v_emo = voice_emo.capitalize() if voice_emo else "Neutral"
@@ -284,7 +300,8 @@ def handle_voice_emotion():
             "face_emotion": f_emo,
             "face_confidence": round(face_conf * 100, 1),
             "fused_emotion": fused_emo,
-            "fused_emoji": fused_emoji
+            "fused_emoji": fused_emoji,
+            "fallback": is_fallback
         })
     except Exception as e:
         print(f"[ERROR] In /api/voice-emotion endpoint: {e}")
@@ -1242,10 +1259,8 @@ def seed_mock_sessions_and_attempts(_db):
 
 if __name__ == "__main__":
     # Create auth tables on first run
+    # (init_question_engine already called at module level — no need to repeat)
     with app.app_context():
-        # Initialize question engine models before create_all
-        init_question_engine(db)
-
         db.create_all()
         from auth import run_migrations
         run_migrations(db)

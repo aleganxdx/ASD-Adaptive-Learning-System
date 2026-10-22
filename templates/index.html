@@ -451,11 +451,14 @@ var selectedAnswer = null;
 var questionStartTime = null;
 var questionsCompletedCount = 0;
 var correctQuestionsCount = 0;
-var roundLocked = false;
+// NOTE: roundLocked is already declared above in Shared Game State (line 385).
+// Do NOT redeclare it here — that would reset it and break answer-locking.
+var loadingQuestion = false; // Prevents concurrent /api/question/next fetches
 
 function loadNextQuestion(excludeQuestionId = null) {
-  if (roundLocked) return;
+  if (roundLocked || loadingQuestion) return;
 
+  loadingQuestion = true; // Prevent concurrent fetches
   const skeleton = document.getElementById('qSkeleton');
   const content = document.getElementById('qContent');
   const feedback = document.getElementById('qFeedback');
@@ -498,6 +501,7 @@ function loadNextQuestion(excludeQuestionId = null) {
       return r.json();
     })
     .then(q => {
+      loadingQuestion = false;
       console.log('Question received...', q);
       console.log('[DEBUG] Next question response:', q);
       console.log('[DEBUG] Current question ID:', q.question_id);
@@ -564,6 +568,7 @@ function loadNextQuestion(excludeQuestionId = null) {
       if (content) content.style.display = 'block';
     })
     .catch(err => {
+      loadingQuestion = false;
       console.error('Error fetching question:', err);
       const textEl = document.getElementById('qText');
       const emojiEl = document.getElementById('qEmoji');
@@ -881,8 +886,9 @@ setInterval(function() {
     }
   } else {
     // Stop: Clear question when session is not running
-    if (currentQuestion) {
+    if (currentQuestion || loadingQuestion) {
       currentQuestion = null;
+      loadingQuestion = false;
       const skeleton = document.getElementById('qSkeleton');
       const content = document.getElementById('qContent');
       const feedback = document.getElementById('qFeedback');

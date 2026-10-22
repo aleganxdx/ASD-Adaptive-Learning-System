@@ -20,35 +20,32 @@ from question_engine import init_question_engine
 class TestParentDashboard(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # Initialize question engine models once
-        init_question_engine(db)
+        if not getattr(app, "_test_db_initialized", False):
+            from sqlalchemy.pool import StaticPool
+            app.config["TESTING"] = True
+            app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+            app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+                "connect_args": {"check_same_thread": False},
+                "poolclass": StaticPool,
+            }
+            app.extensions.pop("sqlalchemy", None)
+            db.init_app(app)
+            app._test_db_initialized = True
 
     def setUp(self):
-        # Configure app for testing
-        app.config["TESTING"] = True
-        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
         self.app_context = app.app_context()
         self.app_context.push()
-        
-        # Create all tables
+
+        # Drop + recreate all tables for a clean environment
+        db.drop_all()
         db.create_all()
-        
+
         # Import models locally after initialization
         from question_engine import Question, QuestionAttempt, ChildMastery
         self.Question = Question
         self.QuestionAttempt = QuestionAttempt
         self.ChildMastery = ChildMastery
-        
-        # Clean up database to avoid unique constraint violations
-        db.session.query(self.QuestionAttempt).delete()
-        db.session.query(self.ChildMastery).delete()
-        db.session.query(LearningSession).delete()
-        db.session.query(ParentChildMap).delete()
-        db.session.query(ChildProfile).delete()
-        db.session.query(User).delete()
-        db.session.query(self.Question).delete()
-        db.session.commit()
-        
+
         self.client = app.test_client()
 
         # Seed standard questions
@@ -117,7 +114,8 @@ class TestParentDashboard(unittest.TestCase):
         db.session.commit()
 
     def tearDown(self):
-        db.session.rollback()
+        db.session.remove()
+        db.drop_all()
         self.app_context.pop()
 
     def test_unauthorized_access(self):

@@ -12,21 +12,32 @@ from auth import EmotionLog
 from voice_engine import predict_voice_emotion
 
 class TestVoiceEmotion(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not getattr(app, "_test_db_initialized", False):
+            from sqlalchemy.pool import StaticPool
+            app.config["TESTING"] = True
+            app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+            app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+                "connect_args": {"check_same_thread": False},
+                "poolclass": StaticPool,
+            }
+            app.extensions.pop("sqlalchemy", None)
+            db.init_app(app)
+            app._test_db_initialized = True
+
     def setUp(self):
         self.app = app.test_client()
         self.app_context = app.app_context()
         self.app_context.push()
-        
-        # Create all tables on the metadata (including emotion_logs if missing)
+
+        # Drop + recreate tables for a clean test environment
+        db.drop_all()
         db.create_all()
-        
-        # Start nested transaction to roll back modifications after tests
-        self.transaction = db.session.begin_nested()
 
     def tearDown(self):
-        # Roll back transaction
-        db.session.rollback()
-        db.session.close()
+        db.session.remove()
+        db.drop_all()
         self.app_context.pop()
 
     def test_voice_engine_mock_fallback(self):
@@ -93,6 +104,16 @@ class TestVoiceEmotion(unittest.TestCase):
             log = EmotionLog.query.filter_by(child_id="ASD001").order_by(EmotionLog.id.desc()).first()
             self.assertIsNotNone(log)
             self.assertEqual(log.child_id, "ASD001")
+
+            # Verify empty audio is rejected gracefully with 400
+            empty_resp = c.post(
+                "/api/voice-emotion",
+                data={"audio": (io.BytesIO(b""), "empty.wav")},
+                content_type="multipart/form-data"
+            )
+            self.assertEqual(empty_resp.status_code, 400)
+            empty_data = json.loads(empty_resp.data.decode("utf-8"))
+            self.assertFalse(empty_data["success"])
 
     def fuse_helper(self, face_emo, face_conf, voice_emo, voice_conf):
         """Fusion logic replication helper."""

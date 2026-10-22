@@ -97,7 +97,11 @@ ENCODE_SKIP       = 2      # Encode JPEG every 2nd frame for smooth video
 JPEG_QUALITY      = 50     # Better quality for clearer face feed
 
 # ── Model Path ────────────────────────────────────────────────────────────────
-MODEL_PATH = "../model/emotion_model.h5"
+# Resolved to an absolute path so it works regardless of the working directory
+# (e.g. when running tests from the project root vs. from backend/).
+import os as _os
+MODEL_PATH = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "model", "emotion_model.h5")
+del _os
 
 # ── Flask / Auth ──────────────────────────────────────────────────────────────
 SECRET_KEY = "asd-learnadapt-dev-secret-key-2026"
@@ -105,5 +109,6 @@ SECRET_KEY = "asd-learnadapt-dev-secret-key-2026"
 # ── Wav2Vec2 Voice Emotion ───────────────────────────────────────────────────
 # Set to True to load the 360MB superb/wav2vec2-base-superb-er model.
 # Set to False to run in mock mode to save memory (prevents MemoryError on RAM-limited runners).
+# When True, also requires: pip install soundfile librosa transformers torch
 ENABLE_REAL_WAV2VEC2 = False
 
