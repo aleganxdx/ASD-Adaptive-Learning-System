@@ -1,0 +1,21 @@
+{
+  "facial_checkpoint": {
+    "id": "f2_joint_fer_kdef_75_25",
+    "path": "model/experiment_f/joint_fer_kdef_75_25/best_model.h5",
+    "sha256": "5f332d5a9233af6b926a71a8a1e68d72acd218519ba63746f990d3cca183a782",
+    "preprocessing": "48x48 grayscale /255.0, Haar cascade (1.3, 4, (30,30)), 5 fps clip mean"
+  },
+  "voice_checkpoint": {
+    "id": "h3_wav2vec2_joint_crema_ravdess",
+    "path": "model/experiment_h/h3_wav2vec2_joint_crema_ravdess",
+    "weights_sha256": "15aaf9c0c9de63c9726e9baa6274d6b817bf1d4cb0ebfc1c6f3c56adae0bc896",
+    "device": "cuda",
+    "preprocessing": "mono 16kHz float32 resample_poly + Wav2Vec2FeatureExtractor"
+  },
+  "canonical_emotions": [
+    "Angry",
+    "Happy",
+    "Neutral",
+    "Sad"
+  ]
+}

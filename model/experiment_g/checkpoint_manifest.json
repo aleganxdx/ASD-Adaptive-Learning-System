@@ -1,0 +1,47 @@
+{
+  "audit_date": "2026-11-27",
+  "checkpoints": [
+    {
+      "name": "production_cnn",
+      "path": "model/emotion_model.h5",
+      "bytes": 11181984,
+      "sha256": "56660ce57f1bac0efbf761430ac5d52973525780d6816c69b814fefde303baa9"
+    },
+    {
+      "name": "residual_cnn_sad_boost",
+      "path": "model/experiment_residual_cnn_sad_boost/residual_cnn_sad_boost_best.h5",
+      "bytes": 11179176,
+      "sha256": "549590e8ce7f548859eb90f56e06bad655129c01d2878ffc3f44998356fc2276"
+    },
+    {
+      "name": "residual_cnn_l2",
+      "path": "model/experiment_residual_cnn_l2/residual_cnn_l2_best.h5",
+      "bytes": 11182152,
+      "sha256": "cfd6bd19001d19bcbb234b453692635065b926b866fedf90ac10f3fd8034a337"
+    },
+    {
+      "name": "kdef_residual_cnn_ft",
+      "path": "model/experiment_e_kdef/kdef_residual_cnn_ft_best.h5",
+      "bytes": 11182152,
+      "sha256": "901fb33a72b7d665629652d40a86a51b04bc3fba9cb2d1a72def1a1faebce49d"
+    },
+    {
+      "name": "F1_joint_fer_kdef_natural",
+      "path": "model/experiment_f/joint_fer_kdef_natural/best_model.h5",
+      "bytes": 11182152,
+      "sha256": "c05303ced9c6602c95543383f6c12ae67b84a30edd51ecc94cfd255c3afba2ef"
+    },
+    {
+      "name": "F2_joint_fer_kdef_75_25",
+      "path": "model/experiment_f/joint_fer_kdef_75_25/best_model.h5",
+      "bytes": 11182152,
+      "sha256": "5f332d5a9233af6b926a71a8a1e68d72acd218519ba63746f990d3cca183a782"
+    },
+    {
+      "name": "F3_joint_fer_kdef_50_50",
+      "path": "model/experiment_f/joint_fer_kdef_50_50/best_model.h5",
+      "bytes": 11182152,
+      "sha256": "af606022716d1426e2073059cc118a53a3cd965c3f35cd1821ad40885968f35f"
+    }
+  ]
+}

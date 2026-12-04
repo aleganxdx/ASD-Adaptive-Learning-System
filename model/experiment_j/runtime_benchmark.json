@@ -1,0 +1,35 @@
+{
+  "device_voice": "cuda",
+  "results": [
+    {
+      "mode": "heuristic",
+      "face_mean_ms": 64.33,
+      "face_fps": 15.54,
+      "voice_mean_ms": 113.05,
+      "engagement_mean_ms": 0.637,
+      "rss_start_mb": 1194.2,
+      "rss_end_mb": 418.5,
+      "peak_vram_mb": 419.5
+    },
+    {
+      "mode": "canonical_non_penalizing",
+      "face_mean_ms": 26.07,
+      "face_fps": 38.36,
+      "voice_mean_ms": 52.21,
+      "engagement_mean_ms": 0.0435,
+      "rss_start_mb": 419.2,
+      "rss_end_mb": 438.4,
+      "peak_vram_mb": 419.5
+    },
+    {
+      "mode": "disabled",
+      "face_mean_ms": 28.6,
+      "face_fps": 34.97,
+      "voice_mean_ms": 57.77,
+      "engagement_mean_ms": 0.0039,
+      "rss_start_mb": 438.4,
+      "rss_end_mb": 439.6,
+      "peak_vram_mb": 419.5
+    }
+  ]
+}

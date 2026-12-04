@@ -1,0 +1,165 @@
+{
+  "note": "Synthetic stationary Bernoulli bandit simulations (not human learner data)",
+  "environments": {
+    "separated_4_arms": {
+      "arm_probabilities": {
+        "arm_1": 0.25,
+        "arm_2": 0.45,
+        "arm_3": 0.65,
+        "arm_4": 0.8
+      },
+      "n_seeds": 100,
+      "horizon": 500,
+      "policies": {
+        "random": {
+          "mean_reward": 0.5347,
+          "cumulative_reward_mean": 267.35,
+          "cumulative_regret_mean": 131.06,
+          "cumulative_regret_std": 4.67,
+          "optimal_arm_freq": 0.2509,
+          "decision_latency_ms": 0.00056
+        },
+        "greedy": {
+          "mean_reward": 0.616,
+          "cumulative_reward_mean": 307.99,
+          "cumulative_regret_mean": 91.17,
+          "cumulative_regret_std": 91.84,
+          "optimal_arm_freq": 0.3594,
+          "decision_latency_ms": 0.00328
+        },
+        "epsilon-greedy": {
+          "mean_reward": 0.7479,
+          "cumulative_reward_mean": 373.93,
+          "cumulative_regret_mean": 24.84,
+          "cumulative_regret_std": 16.24,
+          "optimal_arm_freq": 0.7997,
+          "decision_latency_ms": 0.00319
+        },
+        "ucb": {
+          "mean_reward": 0.71,
+          "cumulative_reward_mean": 355.02,
+          "cumulative_regret_mean": 42.01,
+          "cumulative_regret_std": 5.95,
+          "optimal_arm_freq": 0.6714,
+          "decision_latency_ms": 0.00525
+        },
+        "thompson": {
+          "mean_reward": 0.7767,
+          "cumulative_reward_mean": 388.35,
+          "cumulative_regret_mean": 12.87,
+          "cumulative_regret_std": 5.01,
+          "optimal_arm_freq": 0.8913,
+          "decision_latency_ms": 0.01003
+        }
+      }
+    },
+    "close_4_arms": {
+      "arm_probabilities": {
+        "arm_1": 0.5,
+        "arm_2": 0.55,
+        "arm_3": 0.6,
+        "arm_4": 0.64
+      },
+      "n_seeds": 100,
+      "horizon": 500,
+      "policies": {
+        "random": {
+          "mean_reward": 0.5689,
+          "cumulative_reward_mean": 284.43,
+          "cumulative_regret_mean": 33.7,
+          "cumulative_regret_std": 1.19,
+          "optimal_arm_freq": 0.2509,
+          "decision_latency_ms": 0.00054
+        },
+        "greedy": {
+          "mean_reward": 0.5732,
+          "cumulative_reward_mean": 286.59,
+          "cumulative_regret_mean": 33.26,
+          "cumulative_regret_std": 26.98,
+          "optimal_arm_freq": 0.2498,
+          "decision_latency_ms": 0.00332
+        },
+        "epsilon-greedy": {
+          "mean_reward": 0.6024,
+          "cumulative_reward_mean": 301.19,
+          "cumulative_regret_mean": 18.74,
+          "cumulative_regret_std": 15.45,
+          "optimal_arm_freq": 0.5174,
+          "decision_latency_ms": 0.00317
+        },
+        "ucb": {
+          "mean_reward": 0.5831,
+          "cumulative_reward_mean": 291.53,
+          "cumulative_regret_mean": 25.48,
+          "cumulative_regret_std": 3.01,
+          "optimal_arm_freq": 0.3655,
+          "decision_latency_ms": 0.00526
+        },
+        "thompson": {
+          "mean_reward": 0.6069,
+          "cumulative_reward_mean": 303.44,
+          "cumulative_regret_mean": 16.92,
+          "cumulative_regret_std": 7.59,
+          "optimal_arm_freq": 0.5235,
+          "decision_latency_ms": 0.01015
+        }
+      }
+    },
+    "many_8_arms": {
+      "arm_probabilities": {
+        "arm_0": 0.2,
+        "arm_1": 0.28,
+        "arm_2": 0.36,
+        "arm_3": 0.44,
+        "arm_4": 0.52,
+        "arm_5": 0.6,
+        "arm_6": 0.68,
+        "arm_7": 0.76
+      },
+      "n_seeds": 100,
+      "horizon": 500,
+      "policies": {
+        "random": {
+          "mean_reward": 0.4778,
+          "cumulative_reward_mean": 238.89,
+          "cumulative_regret_mean": 139.96,
+          "cumulative_regret_std": 4.03,
+          "optimal_arm_freq": 0.1241,
+          "decision_latency_ms": 0.00053
+        },
+        "greedy": {
+          "mean_reward": 0.5575,
+          "cumulative_reward_mean": 278.77,
+          "cumulative_regret_mean": 101.35,
+          "cumulative_regret_std": 82.27,
+          "optimal_arm_freq": 0.1997,
+          "decision_latency_ms": 0.00428
+        },
+        "epsilon-greedy": {
+          "mean_reward": 0.6823,
+          "cumulative_reward_mean": 341.17,
+          "cumulative_regret_mean": 38.1,
+          "cumulative_regret_std": 22.63,
+          "optimal_arm_freq": 0.5482,
+          "decision_latency_ms": 0.00414
+        },
+        "ucb": {
+          "mean_reward": 0.6045,
+          "cumulative_reward_mean": 302.25,
+          "cumulative_regret_mean": 75.62,
+          "cumulative_regret_std": 6.15,
+          "optimal_arm_freq": 0.3451,
+          "decision_latency_ms": 0.00759
+        },
+        "thompson": {
+          "mean_reward": 0.6991,
+          "cumulative_reward_mean": 349.53,
+          "cumulative_regret_mean": 33.35,
+          "cumulative_regret_std": 11.05,
+          "optimal_arm_freq": 0.6427,
+          "decision_latency_ms": 0.01772
+        }
+      }
+    }
+  }
+}

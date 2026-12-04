@@ -1,0 +1,29 @@
+Voice Emotion Classification Report
+==================================================
+Prediction CSV timestamp: 2026-10-25 19:14:28 India Standard Time
+Model: superb/wav2vec2-base-superb-er
+Dataset: CREMA-D, speaker-held-out subset
+Total files: 971
+Real predictions included: 971
+Fallbacks excluded: 0
+Inference errors: 0
+Overall accuracy: 43.56%
+Class counts: {'angry': 252, 'happy': 252, 'neutral': 215, 'sad': 252}
+Result category: Measured on labeled acted-speech data
+
+              precision    recall  f1-score   support
+
+       angry       0.36      0.94      0.52       252
+       happy       0.31      0.10      0.16       252
+     neutral       0.55      0.15      0.24       215
+         sad       0.79      0.50      0.62       252
+
+    accuracy                           0.44       971
+   macro avg       0.50      0.43      0.38       971
+weighted avg       0.50      0.44      0.39       971
+
+Confusion matrix (rows=true, columns=predicted; order=['angry', 'happy', 'neutral', 'sad']):
+[[237   8   4   3]
+ [204  26  10  12]
+ [143  20  33  19]
+ [ 83  29  13 127]]

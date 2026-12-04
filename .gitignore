@@ -1,6 +1,40 @@
+# Python virtual environments
 .venv/
+.venv-ieee/
 venv/
+env/
+
+# Python cache
 __pycache__/
-*.pyc
-*.h5
+*.py[cod]
+.pytest_cache/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local database & backups
+users.db
+*.db
+backups/
+
+# Datasets & large voice weights (keep local, do not push to GitHub)
+eval_data/
 dataset/
+model/experiment_h/**/*.safetensors
+model/experiment_h/**/*.bin
+
+# IDE and OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Model backups
+*backup*.h5
+
+# Experimental model weights
+model/**/*.h5
+!model/emotion_model.h5
+!model/experiment_f/joint_fer_kdef_75_25/best_model.h5
+!model/experiment_h/h3_wav2vec2_joint_crema_ravdess/model.safetensors

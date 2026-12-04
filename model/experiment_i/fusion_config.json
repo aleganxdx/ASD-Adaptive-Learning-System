@@ -1,0 +1,71 @@
+{
+  "frozen_from_validation": true,
+  "validation_total": 594,
+  "validation_complete_pairs": 594,
+  "reliability_weights": {
+    "face": 0.6051,
+    "voice": 0.7868
+  },
+  "best_static_face_weight": 0.5,
+  "static_grid": [
+    {
+      "face_weight": 0.0,
+      "val_acc": 0.7912,
+      "val_macro_f1": 0.7868
+    },
+    {
+      "face_weight": 0.1,
+      "val_acc": 0.7946,
+      "val_macro_f1": 0.7904
+    },
+    {
+      "face_weight": 0.2,
+      "val_acc": 0.7997,
+      "val_macro_f1": 0.7959
+    },
+    {
+      "face_weight": 0.3,
+      "val_acc": 0.8064,
+      "val_macro_f1": 0.8032
+    },
+    {
+      "face_weight": 0.4,
+      "val_acc": 0.8148,
+      "val_macro_f1": 0.8122
+    },
+    {
+      "face_weight": 0.5,
+      "val_acc": 0.8249,
+      "val_macro_f1": 0.8235
+    },
+    {
+      "face_weight": 0.6,
+      "val_acc": 0.8232,
+      "val_macro_f1": 0.8221
+    },
+    {
+      "face_weight": 0.7,
+      "val_acc": 0.7879,
+      "val_macro_f1": 0.7904
+    },
+    {
+      "face_weight": 0.8,
+      "val_acc": 0.7071,
+      "val_macro_f1": 0.7078
+    },
+    {
+      "face_weight": 0.9,
+      "val_acc": 0.6498,
+      "val_macro_f1": 0.6491
+    },
+    {
+      "face_weight": 1.0,
+      "val_acc": 0.6027,
+      "val_macro_f1": 0.6051
+    }
+  ],
+  "temperature_scaling": {
+    "face_logprob_T": 0.959,
+    "voice_logit_T": 1.9687
+  }
+}

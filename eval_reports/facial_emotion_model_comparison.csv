@@ -1,0 +1,11 @@
+Model,Accuracy,Macro-F1,Angry Recall,Happy Recall,Neutral Recall,Sad Recall,Macro Precision,Macro Recall,Test Samples,Best Epoch,Notes
+baseline (pre-improvement),73.43,0.72,0.69,0.87,0.65,0.66,0.72,0.72,5212,N/A,Previous evaluation on test set
+mobilenetv2_stage1,54.89,0.5319,0.4238,0.5953,0.708,0.4218,0.55,0.5372,5212,10,Trained on D:\projects\ASD-main\dataset\train_clean
+mobilenetv2_stage2,67.57,0.6536,0.5908,0.8337,0.6667,0.5253,0.6559,0.6541,5212,9,Trained on D:\projects\ASD-main\dataset\train_clean
+residual_cnn,72.77,0.71,0.7213,0.8489,0.7388,0.5493,0.7151,0.7146,5212,52,Trained on D:\projects\ASD-main\dataset\train_clean
+residual_cnn_clean_aug,72.76,0.7123,0.6722,0.8348,0.7186,0.6263,0.7147,0.713,5212,44,Trained on D:\projects\ASD-main\dataset\train_clean
+residual_cnn_l2,74.46,0.7285,0.6848,0.867,0.6959,0.6648,0.7297,0.7281,5212,55,Trained on D:\projects\ASD-main\dataset\train_clean
+residual_cnn_l2_mixup,73.18,0.7115,0.6514,0.8782,0.764,0.5533,0.7196,0.7117,5212,54,Trained on D:\projects\ASD-main\dataset\train_clean
+residual_cnn_l2_w2,73.1,0.7164,0.6534,0.8331,0.6545,0.7209,0.722,0.7155,5212,54,Trained on D:\projects\ASD-main\dataset\train_clean
+residual_cnn_sad_boost,73.7,0.7201,0.6649,0.867,0.6796,0.664,0.7229,0.7189,5212,55,Trained on D:\projects\ASD-main\dataset\train_clean
+se_residual_cnn,73.04,0.7134,0.6514,0.8563,0.6959,0.6464,0.7165,0.7125,5212,52,Trained on D:\projects\ASD-main\dataset\train_clean

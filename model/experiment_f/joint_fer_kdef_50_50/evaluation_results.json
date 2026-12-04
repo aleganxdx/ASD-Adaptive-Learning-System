@@ -1,0 +1,198 @@
+{
+  "experiment": "joint_fer_kdef_50_50",
+  "mode": "50_50",
+  "seed": 20261125,
+  "timestamp": "2026-11-27 00:04:28",
+  "total_params": 913188,
+  "model_size_mb": 10.66,
+  "latency": {
+    "mean_ms": 22.02,
+    "p50_ms": 21.46,
+    "p95_ms": 29.59
+  },
+  "sampling_stats": {
+    "steps_per_epoch": 273,
+    "epochs_completed": 30,
+    "total_optimizer_updates": 8190,
+    "best_epoch": 20,
+    "best_joint_validation_score": 0.8443,
+    "total_fer_exposures": 262112,
+    "total_kdef_exposures": 262112,
+    "actual_fer_proportion": 0.5,
+    "actual_kdef_proportion": 0.5,
+    "kdef_exposures_per_epoch": 8737.1,
+    "effective_class_distribution": {
+      "angry": 114456,
+      "sad": 125986,
+      "happy": 156230,
+      "neutral": 127552
+    }
+  },
+  "validation_at_best_epoch": {
+    "fer_val_accuracy": 0.722,
+    "fer_val_macro_f1": 0.6991,
+    "kdef_val_accuracy": 0.9895,
+    "kdef_val_macro_f1": 0.9895,
+    "joint_validation_score": 0.8443,
+    "harmonic_mean_f1": 0.8194,
+    "worst_domain_f1": 0.6991
+  },
+  "fer2013_eval": {
+    "samples": 5212,
+    "correct": 3817,
+    "incorrect": 1395,
+    "accuracy": 0.7323,
+    "macro_precision": 0.7222,
+    "macro_recall": 0.7119,
+    "macro_f1": 0.7135,
+    "weighted_f1": 0.7329,
+    "per_class": {
+      "angry": {
+        "precision": 0.7309,
+        "recall": 0.6378,
+        "f1": 0.6812,
+        "support": 958
+      },
+      "happy": {
+        "precision": 0.8987,
+        "recall": 0.8749,
+        "f1": 0.8866,
+        "support": 1774
+      },
+      "neutral": {
+        "precision": 0.5983,
+        "recall": 0.7502,
+        "f1": 0.6657,
+        "support": 1233
+      },
+      "sad": {
+        "precision": 0.6609,
+        "recall": 0.5846,
+        "f1": 0.6204,
+        "support": 1247
+      }
+    }
+  },
+  "kdef_eval": {
+    "samples": 335,
+    "correct": 318,
+    "incorrect": 17,
+    "accuracy": 0.9493,
+    "macro_precision": 0.9493,
+    "macro_recall": 0.9492,
+    "macro_f1": 0.9491,
+    "weighted_f1": 0.9492,
+    "per_class": {
+      "angry": {
+        "precision": 0.9506,
+        "recall": 0.9167,
+        "f1": 0.9333,
+        "support": 84
+      },
+      "happy": {
+        "precision": 0.9882,
+        "recall": 1.0,
+        "f1": 0.9941,
+        "support": 84
+      },
+      "neutral": {
+        "precision": 0.9524,
+        "recall": 0.9524,
+        "f1": 0.9524,
+        "support": 84
+      },
+      "sad": {
+        "precision": 0.9059,
+        "recall": 0.9277,
+        "f1": 0.9167,
+        "support": 83
+      }
+    }
+  },
+  "kdef_subgroups": {
+    "by_gender": {
+      "F": {
+        "n": 167,
+        "acc": 0.9281
+      },
+      "M": {
+        "n": 168,
+        "acc": 0.9702
+      }
+    },
+    "by_angle": {
+      "frontal_S": {
+        "n": 112,
+        "acc": 0.9643
+      },
+      "non_frontal_HL_HR": {
+        "n": 223,
+        "acc": 0.9417
+      }
+    },
+    "by_subject": {
+      "F01": {
+        "n": 24,
+        "acc": 1.0
+      },
+      "F02": {
+        "n": 24,
+        "acc": 0.7917
+      },
+      "F16": {
+        "n": 24,
+        "acc": 0.8333
+      },
+      "F17": {
+        "n": 24,
+        "acc": 1.0
+      },
+      "F21": {
+        "n": 24,
+        "acc": 0.9167
+      },
+      "F29": {
+        "n": 24,
+        "acc": 1.0
+      },
+      "F31": {
+        "n": 23,
+        "acc": 0.9565
+      },
+      "M02": {
+        "n": 24,
+        "acc": 0.9583
+      },
+      "M18": {
+        "n": 24,
+        "acc": 1.0
+      },
+      "M20": {
+        "n": 24,
+        "acc": 0.9167
+      },
+      "M21": {
+        "n": 24,
+        "acc": 0.9167
+      },
+      "M24": {
+        "n": 24,
+        "acc": 1.0
+      },
+      "M32": {
+        "n": 24,
+        "acc": 1.0
+      },
+      "M34": {
+        "n": 24,
+        "acc": 1.0
+      }
+    }
+  },
+  "domain_balanced": {
+    "balanced_domain_accuracy": 0.8408,
+    "balanced_domain_macro_f1": 0.8313,
+    "harmonic_mean_macro_f1": 0.8146,
+    "worst_domain_macro_f1": 0.7135
+  }
+}

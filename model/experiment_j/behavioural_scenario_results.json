@@ -1,0 +1,384 @@
+{
+  "total_scenarios": 13,
+  "passed": 13,
+  "counterfactual_emotion_sensitivity": {
+    "Happy": {
+      "legacy": 88,
+      "canonical": 0.8592
+    },
+    "Neutral": {
+      "legacy": 74,
+      "canonical": 0.8592
+    },
+    "Sad": {
+      "legacy": 56,
+      "canonical": 0.8592
+    },
+    "Angry": {
+      "legacy": 42,
+      "canonical": 0.8592
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "correct_answers_neutral_expression",
+      "invariant_passed": true,
+      "legacy_score": 77,
+      "legacy_features": [
+        "face",
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.9038,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.785,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction",
+          "visual_behaviour"
+        ],
+        "missing_signals": [
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "correct_answers_looking_away",
+      "invariant_passed": true,
+      "legacy_score": 52,
+      "legacy_features": [
+        "face",
+        "gaze",
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.8623,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.875,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction",
+          "visual_behaviour",
+          "gaze_proxy"
+        ],
+        "missing_signals": [
+          "voice_participation"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "incorrect_answers_happy_expression",
+      "invariant_passed": true,
+      "legacy_score": 66,
+      "legacy_features": [
+        "face",
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.5486,
+        "engagement_level": "High",
+        "available": true,
+        "evidence_coverage": 0.7925,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction",
+          "visual_behaviour"
+        ],
+        "missing_signals": [
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "slow_but_correct_answers",
+      "invariant_passed": true,
+      "legacy_score": 86,
+      "legacy_features": [
+        "task_performance",
+        "response_behavior",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 1.0,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.65,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction"
+        ],
+        "missing_signals": [
+          "visual_behaviour",
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "fast_incorrect_answers",
+      "invariant_passed": true,
+      "legacy_score": 40,
+      "legacy_features": [
+        "task_performance",
+        "response_behavior",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.4615,
+        "engagement_level": "Low",
+        "available": true,
+        "evidence_coverage": 0.65,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction"
+        ],
+        "missing_signals": [
+          "visual_behaviour",
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "no_visible_face_with_interaction",
+      "invariant_passed": true,
+      "legacy_score": 85,
+      "legacy_features": [
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.8923,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.65,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction"
+        ],
+        "missing_signals": [
+          "visual_behaviour",
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "silent_student_completing_tasks",
+      "invariant_passed": true,
+      "legacy_score": 76,
+      "legacy_features": [
+        "face",
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.8851,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.77,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction",
+          "visual_behaviour"
+        ],
+        "missing_signals": [
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "sad_expression_sustained_participation",
+      "invariant_passed": true,
+      "legacy_score": 56,
+      "legacy_features": [
+        "face",
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.8592,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.785,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction",
+          "visual_behaviour"
+        ],
+        "missing_signals": [
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "angry_expression_correct_answers",
+      "invariant_passed": true,
+      "legacy_score": 45,
+      "legacy_features": [
+        "face",
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.9038,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.785,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction",
+          "visual_behaviour"
+        ],
+        "missing_signals": [
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "temporary_inactivity_all_unavailable",
+      "invariant_passed": true,
+      "legacy_score": null,
+      "legacy_features": [],
+      "canonical": {
+        "engagement_score": null,
+        "engagement_level": "Unknown",
+        "available": false,
+        "evidence_coverage": 0.0,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [],
+        "missing_signals": [
+          "task_performance",
+          "interaction",
+          "visual_behaviour",
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "stale_emotional_predictions",
+      "invariant_passed": true,
+      "legacy_score": 39,
+      "legacy_features": [
+        "face",
+        "voice",
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.8923,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.65,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction"
+        ],
+        "missing_signals": [
+          "visual_behaviour",
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "conflicting_face_happy_voice_angry",
+      "invariant_passed": true,
+      "legacy_score": 67,
+      "legacy_features": [
+        "face",
+        "voice",
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.8449,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.8625,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction",
+          "visual_behaviour",
+          "voice_participation"
+        ],
+        "missing_signals": [
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    },
+    {
+      "scenario": "invalid_or_missing_response_timing",
+      "invariant_passed": true,
+      "legacy_score": 85,
+      "legacy_features": [
+        "task_performance",
+        "interaction"
+      ],
+      "canonical": {
+        "engagement_score": 0.8923,
+        "engagement_level": "Very High",
+        "available": true,
+        "evidence_coverage": 0.65,
+        "confidence": null,
+        "source": "experimental_non_penalizing",
+        "observed_signals": [
+          "task_performance",
+          "interaction"
+        ],
+        "missing_signals": [
+          "visual_behaviour",
+          "voice_participation",
+          "gaze_proxy"
+        ],
+        "timestamp": 1000.0
+      }
+    }
+  ]
+}

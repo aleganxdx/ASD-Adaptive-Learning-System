@@ -1,0 +1,62 @@
+{
+  "architecture": "kdef_residual_cnn_ft",
+  "dataset": "KDEF (subject-independent 48/8/14 split)",
+  "timestamp": "2026-11-26 19:18:18",
+  "seed": 20261125,
+  "total_params": 913188,
+  "model_size_mb": 10.66,
+  "latency": {
+    "mean_ms": 16.24,
+    "p50_ms": 16.0,
+    "p95_ms": 17.68
+  },
+  "config": {
+    "init": "D:\\projects\\ASD-main\\model\\experiment_residual_cnn_l2\\residual_cnn_l2_best.h5",
+    "lr": 0.0002,
+    "batch_size": 32,
+    "epochs_run": 45
+  },
+  "kdef_validation": {
+    "accuracy": 0.9634,
+    "samples": 191
+  },
+  "kdef_heldout_test": {
+    "accuracy": 0.9373,
+    "samples": 335,
+    "macro_precision": 0.9372,
+    "macro_recall": 0.9371,
+    "macro_f1": 0.9369,
+    "weighted_f1": 0.9371,
+    "per_class": {
+      "angry": {
+        "precision": 0.8953,
+        "recall": 0.9167,
+        "f1": 0.9059,
+        "support": 84
+      },
+      "happy": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 84
+      },
+      "neutral": {
+        "precision": 0.9419,
+        "recall": 0.9643,
+        "f1": 0.9529,
+        "support": 84
+      },
+      "sad": {
+        "precision": 0.9114,
+        "recall": 0.8675,
+        "f1": 0.8889,
+        "support": 83
+      }
+    }
+  },
+  "fer2013_cross_eval": {
+    "accuracy": 0.6155,
+    "macro_f1": 0.5973,
+    "samples": 5212
+  }
+}

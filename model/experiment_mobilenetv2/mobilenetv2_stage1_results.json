@@ -1,0 +1,65 @@
+{
+  "architecture": "mobilenetv2_stage1",
+  "train_dir": "D:\\projects\\ASD-main\\dataset\\train_clean",
+  "timestamp": "2026-11-26 06:46:10",
+  "seed": 20261125,
+  "model_size_mb": 10.82,
+  "latency": {
+    "mean_ms": 56.63,
+    "p50_ms": 54.68,
+    "p95_ms": 68.96
+  },
+  "config": {
+    "stage": "1_frozen_backbone",
+    "epochs_run": 12,
+    "best_epoch": 10,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "class_weights": {
+      "0": 1.18,
+      "1": 0.75,
+      "2": 1.05,
+      "3": 1.32
+    },
+    "augmentation": "rotation=10, shift=0.06, zoom=0.06, hflip=True (no brightness/shear)"
+  },
+  "validation": {
+    "accuracy": 0.5247,
+    "best_val_loss": 1.1221,
+    "samples": 4065
+  },
+  "test_development": {
+    "accuracy": 0.5489,
+    "samples": 5212,
+    "macro_precision": 0.55,
+    "macro_recall": 0.5372,
+    "macro_f1": 0.5319,
+    "weighted_f1": 0.5511,
+    "per_class": {
+      "angry": {
+        "precision": 0.4603,
+        "recall": 0.4238,
+        "f1": 0.4413,
+        "support": 958
+      },
+      "happy": {
+        "precision": 0.7725,
+        "recall": 0.5953,
+        "f1": 0.6724,
+        "support": 1774
+      },
+      "neutral": {
+        "precision": 0.4475,
+        "recall": 0.708,
+        "f1": 0.5484,
+        "support": 1233
+      },
+      "sad": {
+        "precision": 0.5198,
+        "recall": 0.4218,
+        "f1": 0.4657,
+        "support": 1247
+      }
+    }
+  }
+}

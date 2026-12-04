@@ -1,0 +1,65 @@
+{
+  "environment": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "python": "3.10.0",
+    "tensorflow": "2.13.1",
+    "opencv": "4.11.0",
+    "intra_op_threads": 0,
+    "inter_op_threads": 0,
+    "gpus": [],
+    "batch_size": 1,
+    "warmup_iters": 10,
+    "benchmark_iters": 200
+  },
+  "models": [
+    {
+      "params": 913188,
+      "size_mb": 10.66,
+      "load_time_ms": 344.6,
+      "mean_ms": 15.18,
+      "median_ms": 15.02,
+      "p95_ms": 16.51,
+      "p99_ms": 17.65,
+      "std_ms": 0.79,
+      "approx_throughput_fps": 65.9,
+      "model": "Production CNN"
+    },
+    {
+      "params": 913188,
+      "size_mb": 10.66,
+      "load_time_ms": 197.2,
+      "mean_ms": 15.96,
+      "median_ms": 15.76,
+      "p95_ms": 17.96,
+      "p99_ms": 18.94,
+      "std_ms": 0.94,
+      "approx_throughput_fps": 62.7,
+      "model": "D2: residual_cnn_l2"
+    },
+    {
+      "params": 913188,
+      "size_mb": 10.66,
+      "load_time_ms": 198.2,
+      "mean_ms": 15.25,
+      "median_ms": 15.07,
+      "p95_ms": 16.81,
+      "p99_ms": 17.68,
+      "std_ms": 0.76,
+      "approx_throughput_fps": 65.6,
+      "model": "F2: joint_fer_kdef_75_25"
+    },
+    {
+      "params": 913188,
+      "size_mb": 10.66,
+      "load_time_ms": 190.8,
+      "mean_ms": 15.51,
+      "median_ms": 15.38,
+      "p95_ms": 17.17,
+      "p99_ms": 17.8,
+      "std_ms": 0.93,
+      "approx_throughput_fps": 64.5,
+      "model": "F3: joint_fer_kdef_50_50"
+    }
+  ]
+}

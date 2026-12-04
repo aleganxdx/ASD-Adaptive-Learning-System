@@ -1,0 +1,22 @@
+Model: residual_cnn_l2 (913,188 params, 10.66 MB)
+Date: 2026-11-26 11:52:45
+Test Accuracy: 74.46%
+Latency: {'mean_ms': 17.55, 'p50_ms': 16.79, 'p95_ms': 22.9}
+Test Samples: 5212
+
+              precision    recall  f1-score   support
+
+       angry     0.7100    0.6848    0.6971       958
+       happy     0.9117    0.8670    0.8888      1774
+     neutral     0.6495    0.6959    0.6719      1233
+         sad     0.6477    0.6648    0.6561      1247
+
+    accuracy                         0.7446      5212
+   macro avg     0.7297    0.7281    0.7285      5212
+weighted avg     0.7494    0.7446    0.7466      5212
+
+Confusion Matrix:
+[[ 656   30  118  154]
+ [  62 1538  120   54]
+ [  64   68  858  243]
+ [ 142   51  225  829]]

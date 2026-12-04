@@ -1,0 +1,25 @@
+Facial Emotion Classification Report
+==================================================
+Evaluation Date:    2026-10-25 17:22:55
+Model Path:         C:\Users\nares\OneDrive\Desktop\SeeProj\Adaptive-Learning\model\emotion_model.h5
+Class Mapping:      {0: 'Angry', 1: 'Happy', 2: 'Neutral', 3: 'Sad'}
+Total Samples:      5212
+Overall Accuracy:   61.80%
+Result Category:    Measured on labelled data
+
+Per-Class Counts:
+  Angry: 958
+  Happy: 1774
+  Neutral: 1233
+  Sad: 1247
+
+              precision    recall  f1-score   support
+
+       Angry       0.44      0.73      0.55       958
+       Happy       0.86      0.77      0.81      1774
+     Neutral       0.55      0.62      0.58      1233
+         Sad       0.63      0.32      0.42      1247
+
+    accuracy                           0.62      5212
+   macro avg       0.62      0.61      0.59      5212
+weighted avg       0.65      0.62      0.62      5212

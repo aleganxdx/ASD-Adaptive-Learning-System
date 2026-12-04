@@ -1,0 +1,22 @@
+{
+  "experiment": "h1_wav2vec2_crema_frozen",
+  "mode": "frozen",
+  "base_model": "superb/wav2vec2-base-superb-er",
+  "datasets": [
+    "crema_d"
+  ],
+  "train_samples": 3335,
+  "val_samples": 594,
+  "trainable_params": 197892,
+  "total_params": 94569617,
+  "best_epoch": 5,
+  "best_val_macro_f1": 0.8001,
+  "total_train_sec": 1301.2,
+  "device": "cuda",
+  "class_weights": [
+    0.9639,
+    0.9639,
+    1.1267,
+    0.9639
+  ]
+}

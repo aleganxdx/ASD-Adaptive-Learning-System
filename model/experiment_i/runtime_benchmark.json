@@ -1,0 +1,74 @@
+{
+  "hardware": {
+    "cpu_count": 16,
+    "ram_total_gb": 7.69,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU"
+  },
+  "model_load_sec": {
+    "f2_facial": 0.63,
+    "h3_voice": 0.47
+  },
+  "benchmarks": [
+    {
+      "config": "1_facial_only_cpu",
+      "face_mean_ms": 82.67,
+      "face_fps": 12.1,
+      "voice_mean_ms": null,
+      "voice_rtf": null,
+      "fusion_mean_ms": null,
+      "rss_start_mb": 826.0,
+      "rss_end_mb": 978.9,
+      "peak_vram_mb": 0.0,
+      "errors": 0
+    },
+    {
+      "config": "2_voice_only_cpu",
+      "face_mean_ms": null,
+      "face_fps": null,
+      "voice_mean_ms": 169.13,
+      "voice_rtf": 0.0724,
+      "fusion_mean_ms": null,
+      "rss_start_mb": 978.9,
+      "rss_end_mb": 1002.6,
+      "peak_vram_mb": 0.0,
+      "errors": 0
+    },
+    {
+      "config": "3_voice_only_cuda",
+      "face_mean_ms": null,
+      "face_fps": null,
+      "voice_mean_ms": 76.2,
+      "voice_rtf": 0.0326,
+      "fusion_mean_ms": null,
+      "rss_start_mb": 1002.6,
+      "rss_end_mb": 1069.2,
+      "peak_vram_mb": 419.5,
+      "errors": 0
+    },
+    {
+      "config": "4_concurrent_face_cpu_voice_cuda",
+      "face_mean_ms": 33.94,
+      "face_fps": 29.46,
+      "voice_mean_ms": 65.1,
+      "voice_rtf": 0.0279,
+      "fusion_mean_ms": 0.0611,
+      "rss_start_mb": 1069.5,
+      "rss_end_mb": 1159.1,
+      "peak_vram_mb": 426.82,
+      "errors": 0
+    },
+    {
+      "config": "5_concurrent_both_cpu",
+      "face_mean_ms": 37.53,
+      "face_fps": 26.64,
+      "voice_mean_ms": 181.24,
+      "voice_rtf": 0.0776,
+      "fusion_mean_ms": 0.0388,
+      "rss_start_mb": 1159.1,
+      "rss_end_mb": 1144.2,
+      "peak_vram_mb": 377.26,
+      "errors": 0
+    }
+  ]
+}

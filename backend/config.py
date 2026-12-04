@@ -73,6 +73,13 @@ ATTENTION_MAP = {
     "Sad":      35,
     "Angry":    10,
 }
+
+# Adaptive question policy. Supported values: thompson, epsilon-greedy, ucb.
+# Keep Thompson as the default so existing learner behavior remains stable.
+BANDIT_POLICY = "thompson"
+BANDIT_EPSILON = 0.1
+BANDIT_UCB_C = 1.4142135623730951
+
 CAMERA_WIDTH      = 640   # Match camera_test.py default for reliable detection
 CAMERA_HEIGHT     = 480   # Match camera_test.py default for reliable detection
 
@@ -96,19 +103,69 @@ ATTENTION_WINDOW  = 6      # Small window → attention reacts quickly to emotio
 ENCODE_SKIP       = 2      # Encode JPEG every 2nd frame for smooth video
 JPEG_QUALITY      = 50     # Better quality for clearer face feed
 
-# ── Model Path ────────────────────────────────────────────────────────────────
-# Resolved to an absolute path so it works regardless of the working directory
-# (e.g. when running tests from the project root vs. from backend/).
+# ── Model Path & Production Variants (Experiment L) ───────────────────────────
+# Resolved to absolute paths so they work regardless of working directory.
 import os as _os
-MODEL_PATH = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "model", "emotion_model.h5")
-del _os
+_PROJECT_ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), ".."))
+LEGACY_MODEL_PATH = _os.path.join(_PROJECT_ROOT, "model", "emotion_model.h5")
+_DEFAULT_F2_PATH = _os.path.join(_PROJECT_ROOT, "model", "experiment_f", "joint_fer_kdef_75_25", "best_model.h5")
+_DEFAULT_H3_PATH = _os.path.join(_PROJECT_ROOT, "model", "experiment_h", "h3_wav2vec2_joint_crema_ravdess")
+
+FACIAL_MODEL_VARIANT = _os.environ.get("FACIAL_MODEL_VARIANT", "f2")
+VOICE_MODEL_VARIANT = _os.environ.get("VOICE_MODEL_VARIANT", "h3")
+FACIAL_DEVICE = _os.environ.get("FACIAL_DEVICE", "cpu")
+VOICE_DEVICE = _os.environ.get("VOICE_DEVICE", "auto")
+
+MODEL_PATH = _os.environ.get(
+    "EMOTION_MODEL_PATH",
+    LEGACY_MODEL_PATH if FACIAL_MODEL_VARIANT == "legacy" else _DEFAULT_F2_PATH,
+)
+VOICE_MODEL_PATH = _os.environ.get(
+    "VOICE_MODEL_PATH",
+    "superb/wav2vec2-base-superb-er" if VOICE_MODEL_VARIANT == "legacy" else _DEFAULT_H3_PATH,
+)
+
+FUSION_MODE = _os.environ.get("FUSION_MODE", "confidence_weighted")
+ENABLE_EXPERIMENTAL_FUSION = _os.environ.get("ENABLE_EXPERIMENTAL_FUSION", "true").lower() in ("1", "true", "yes")
+ENABLE_EXPERIMENTAL_ENGAGEMENT = _os.environ.get("ENABLE_EXPERIMENTAL_ENGAGEMENT", "true").lower() in ("1", "true", "yes")
+ENGAGEMENT_MODEL_PATH = _os.environ.get("ENGAGEMENT_MODEL_PATH", None)
+ENGAGEMENT_MODE = _os.environ.get("ENGAGEMENT_MODE", "canonical_non_penalizing")
+ENGAGEMENT_EMA_ALPHA = float(_os.environ.get("ENGAGEMENT_EMA_ALPHA", "0.35"))
+ENABLE_EXPERIMENTAL_ADAPTATION = _os.environ.get("ENABLE_EXPERIMENTAL_ADAPTATION", "true").lower() in ("1", "true", "yes")
+BKT_PARAMETER_MODE = _os.environ.get("BKT_PARAMETER_MODE", "production")
+BANDIT_REWARD_MODE = _os.environ.get("BANDIT_REWARD_MODE", "binary_correctness")
+ADAPTIVE_POLICY_MODE = _os.environ.get("ADAPTIVE_POLICY_MODE", "mastery_constrained_thompson")
+
+
+def get_active_production_config():
+    """Return active non-secret runtime configuration summary."""
+    return {
+        "facial_model_variant": FACIAL_MODEL_VARIANT,
+        "facial_model_path": MODEL_PATH,
+        "facial_device": FACIAL_DEVICE,
+        "voice_model_variant": VOICE_MODEL_VARIANT,
+        "voice_model_path": VOICE_MODEL_PATH,
+        "voice_device": VOICE_DEVICE,
+        "fusion_mode": FUSION_MODE,
+        "enable_experimental_fusion": ENABLE_EXPERIMENTAL_FUSION,
+        "engagement_mode": ENGAGEMENT_MODE,
+        "engagement_ema_alpha": ENGAGEMENT_EMA_ALPHA,
+        "enable_experimental_engagement": ENABLE_EXPERIMENTAL_ENGAGEMENT,
+        "bkt_parameter_mode": BKT_PARAMETER_MODE,
+        "bandit_reward_mode": BANDIT_REWARD_MODE,
+        "adaptive_policy_mode": ADAPTIVE_POLICY_MODE,
+        "enable_experimental_adaptation": ENABLE_EXPERIMENTAL_ADAPTATION,
+    }
+
 
 # ── Flask / Auth ──────────────────────────────────────────────────────────────
-SECRET_KEY = "asd-learnadapt-dev-secret-key-2026"
+SECRET_KEY = _os.environ.get("SECRET_KEY", "asd-learnadapt-dev-secret-key-2026")
+del _PROJECT_ROOT, _DEFAULT_F2_PATH, _DEFAULT_H3_PATH
+del _os
 
 # ── Wav2Vec2 Voice Emotion ───────────────────────────────────────────────────
 # Set to True to load the 360MB superb/wav2vec2-base-superb-er model.
 # Set to False to run in mock mode to save memory (prevents MemoryError on RAM-limited runners).
 # When True, also requires: pip install soundfile librosa transformers torch
-ENABLE_REAL_WAV2VEC2 = False
+ENABLE_REAL_WAV2VEC2 = True
 

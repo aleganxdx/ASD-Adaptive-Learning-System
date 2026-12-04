@@ -1,0 +1,19 @@
+F3: joint_fer_kdef_50_50 — JAFFE G3-A (n=122, 10 subjects)
+Acc=58.20% | BalAcc=57.90% | Macro-F1=0.5308
+
+              precision    recall  f1-score   support
+
+       angry     1.0000    0.0667    0.1250        30
+       happy     0.9545    0.6774    0.7925        31
+     neutral     0.4681    0.7333    0.5714        30
+         sad     0.5098    0.8387    0.6341        31
+
+    accuracy                         0.5820       122
+   macro avg     0.7331    0.5790    0.5308       122
+weighted avg     0.7331    0.5820    0.5337       122
+
+CM:
+[[ 2  0 16 12]
+ [ 0 21  5  5]
+ [ 0  0 22  8]
+ [ 0  1  4 26]]

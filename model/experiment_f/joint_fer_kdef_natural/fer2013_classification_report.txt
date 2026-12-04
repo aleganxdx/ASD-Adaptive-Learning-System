@@ -1,0 +1,20 @@
+Experiment: joint_fer_kdef_natural | Domain: fer2013
+Samples: 5212 (correct=3848, incorrect=1364)
+Accuracy: 73.83% | Macro-F1: 0.7205 | Weighted-F1: 0.7394
+
+              precision    recall  f1-score   support
+
+       angry     0.6741    0.7234    0.6979       958
+       happy     0.9160    0.8726    0.8938      1774
+     neutral     0.6263    0.7056    0.6636      1233
+         sad     0.6670    0.5910    0.6267      1247
+
+    accuracy                         0.7383      5212
+   macro avg     0.7209    0.7232    0.7205      5212
+weighted avg     0.7434    0.7383    0.7394      5212
+
+Confusion Matrix:
+[[ 693   29  115  121]
+ [  63 1548  127   36]
+ [  85   67  870  211]
+ [ 187   46  277  737]]

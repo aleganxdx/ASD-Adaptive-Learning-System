@@ -105,7 +105,7 @@ def run_voice_evaluation(dataset_dir):
 
     print(f"[INFO] Found {total} labelled audio files")
     for cls, cnt in class_counts.items():
-        warn = " ⚠️  INSUFFICIENT" if cnt < MIN_SAMPLES_PER_CLASS else ""
+        warn = " [INSUFFICIENT]" if cnt < MIN_SAMPLES_PER_CLASS else ""
         print(f"       {cls}: {cnt}{warn}")
 
     y_true = []
@@ -169,7 +169,7 @@ def run_voice_evaluation(dataset_dir):
         writer = csv.DictWriter(f, fieldnames=csv_fields)
         writer.writeheader()
         writer.writerows(rows)
-    print(f"[INFO] Predictions CSV → {PREDICTION_CSV}")
+    print(f"[INFO] Predictions CSV -> {PREDICTION_CSV}")
 
     if not y_true:
         reason = (
@@ -253,7 +253,7 @@ def _plot_voice_confusion_matrix(cm, class_names, accuracy, eval_date):
         fig.tight_layout()
         fig.savefig(CONFUSION_PNG, dpi=150)
         plt.close(fig)
-        print(f"[INFO] Confusion matrix → {CONFUSION_PNG}")
+        print(f"[INFO] Confusion matrix -> {CONFUSION_PNG}")
     except ImportError:
         print("[WARNING] matplotlib not available. Install with: pip install matplotlib")
 
@@ -434,6 +434,6 @@ if __name__ == "__main__":
         print(f"Inference errors:   {result_dict['errors']}")
 
     print("\nResult categories:")
-    print("  • Config tests → Verified by automated test")
-    print("  • Classification → Measured on labelled data  [if real model + dataset]")
-    print("                   → Not evaluated (blocked)    [otherwise]")
+    print("  - Config tests -> Verified by automated test")
+    print("  - Classification -> Measured on labelled data  [if real model + dataset]")
+    print("                    -> Not evaluated (blocked)    [otherwise]")

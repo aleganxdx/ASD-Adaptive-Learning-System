@@ -1,0 +1,22 @@
+Model: se_residual_cnn (928,248 params, 10.89 MB)
+Date: 2026-11-26 09:46:40
+Test Accuracy: 73.04%
+Latency: {'mean_ms': 24.82, 'p50_ms': 24.55, 'p95_ms': 28.53}
+Test Samples: 5212
+
+              precision    recall  f1-score   support
+
+       angry     0.6972    0.6514    0.6735       958
+       happy     0.9228    0.8563    0.8883      1774
+     neutral     0.6213    0.6959    0.6565      1233
+         sad     0.6248    0.6464    0.6354      1247
+
+    accuracy                         0.7304      5212
+   macro avg     0.7165    0.7125    0.7134      5212
+weighted avg     0.7387    0.7304    0.7335      5212
+
+Confusion Matrix:
+[[ 624   26  125  183]
+ [  62 1519  137   56]
+ [  66   64  858  245]
+ [ 143   37  261  806]]

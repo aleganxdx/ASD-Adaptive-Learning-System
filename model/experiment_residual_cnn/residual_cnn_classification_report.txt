@@ -1,0 +1,22 @@
+Model: residual_cnn
+Date: 2026-11-26 02:07:17
+Test Accuracy: 72.77%
+Test Samples: 5212
+NOTE: Development metrics (test set previously used)
+
+              precision    recall  f1-score   support
+
+       angry     0.6446    0.7213    0.6808       958
+       happy     0.9245    0.8489    0.8851      1774
+     neutral     0.5986    0.7388    0.6613      1233
+         sad     0.6926    0.5493    0.6127      1247
+
+    accuracy                         0.7277      5212
+   macro avg     0.7151    0.7146    0.7100      5212
+weighted avg     0.7405    0.7277    0.7294      5212
+
+Confusion Matrix:
+[[ 691   24  145   98]
+ [  85 1506  147   36]
+ [  92   60  911  170]
+ [ 204   39  319  685]]

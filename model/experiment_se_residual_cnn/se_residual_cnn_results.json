@@ -1,0 +1,73 @@
+{
+  "architecture": "se_residual_cnn",
+  "base_arch": "se_residual_cnn",
+  "total_params": 928248,
+  "model_size_mb": 10.89,
+  "latency": {
+    "mean_ms": 24.82,
+    "p50_ms": 24.55,
+    "p95_ms": 28.53
+  },
+  "train_dir": "D:\\projects\\ASD-main\\dataset\\train_clean",
+  "timestamp": "2026-11-26 09:46:40",
+  "seed": 20261125,
+  "config": {
+    "epochs_run": 55,
+    "best_epoch": 52,
+    "batch_size": 64,
+    "learning_rate": 0.0005,
+    "val_split": 0.2,
+    "se_ratio": 8,
+    "l2_reg": 0.0,
+    "dropout": 0.35,
+    "label_smoothing": 0.05,
+    "mixup_alpha": 0.0,
+    "weight_mode": "sad_boost",
+    "class_weights": {
+      "0": 1.18,
+      "1": 0.75,
+      "2": 1.05,
+      "3": 1.32
+    },
+    "augmentation": "rotation=10, shift=0.06, zoom=0.06, hflip=True (no brightness/shear)"
+  },
+  "validation": {
+    "accuracy": 0.72,
+    "best_val_loss": 0.7724,
+    "samples": 4065
+  },
+  "test_development": {
+    "accuracy": 0.7304,
+    "samples": 5212,
+    "macro_precision": 0.7165,
+    "macro_recall": 0.7125,
+    "macro_f1": 0.7134,
+    "weighted_f1": 0.7335,
+    "per_class": {
+      "angry": {
+        "precision": 0.6972,
+        "recall": 0.6514,
+        "f1": 0.6735,
+        "support": 958
+      },
+      "happy": {
+        "precision": 0.9228,
+        "recall": 0.8563,
+        "f1": 0.8883,
+        "support": 1774
+      },
+      "neutral": {
+        "precision": 0.6213,
+        "recall": 0.6959,
+        "f1": 0.6565,
+        "support": 1233
+      },
+      "sad": {
+        "precision": 0.6248,
+        "recall": 0.6464,
+        "f1": 0.6354,
+        "support": 1247
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "model": "baseline_superb",
+    "device": "cpu",
+    "samples": 30,
+    "total_params": 94569617,
+    "disk_size_mb": 0.0,
+    "model_only_mean_ms": 182.22,
+    "model_only_p95_ms": 209.12,
+    "e2e_mean_ms": 189.17,
+    "e2e_p95_ms": 222.92
+  },
+  {
+    "model": "baseline_superb",
+    "device": "cuda",
+    "samples": 30,
+    "total_params": 94569617,
+    "disk_size_mb": 0.0,
+    "model_only_mean_ms": 37.47,
+    "model_only_p95_ms": 54.42,
+    "e2e_mean_ms": 28.2,
+    "e2e_p95_ms": 32.59
+  },
+  {
+    "model": "h1_wav2vec2_crema_frozen",
+    "device": "cpu",
+    "samples": 30,
+    "total_params": 94569617,
+    "disk_size_mb": 361.05,
+    "model_only_mean_ms": 186.76,
+    "model_only_p95_ms": 214.15,
+    "e2e_mean_ms": 181.44,
+    "e2e_p95_ms": 201.73
+  },
+  {
+    "model": "h1_wav2vec2_crema_frozen",
+    "device": "cuda",
+    "samples": 30,
+    "total_params": 94569617,
+    "disk_size_mb": 361.05,
+    "model_only_mean_ms": 25.02,
+    "model_only_p95_ms": 30.01,
+    "e2e_mean_ms": 26.11,
+    "e2e_p95_ms": 30.1
+  },
+  {
+    "model": "h2_wav2vec2_crema_partial_ft",
+    "device": "cpu",
+    "samples": 30,
+    "total_params": 94569617,
+    "disk_size_mb": 361.04,
+    "model_only_mean_ms": 177.15,
+    "model_only_p95_ms": 200.58,
+    "e2e_mean_ms": 181.46,
+    "e2e_p95_ms": 202.43
+  },
+  {
+    "model": "h2_wav2vec2_crema_partial_ft",
+    "device": "cuda",
+    "samples": 30,
+    "total_params": 94569617,
+    "disk_size_mb": 361.04,
+    "model_only_mean_ms": 24.99,
+    "model_only_p95_ms": 30.78,
+    "e2e_mean_ms": 26.25,
+    "e2e_p95_ms": 30.69
+  },
+  {
+    "model": "h3_wav2vec2_joint_crema_ravdess",
+    "device": "cpu",
+    "samples": 30,
+    "total_params": 94569617,
+    "disk_size_mb": 361.05,
+    "model_only_mean_ms": 178.04,
+    "model_only_p95_ms": 200.75,
+    "e2e_mean_ms": 179.06,
+    "e2e_p95_ms": 200.72
+  },
+  {
+    "model": "h3_wav2vec2_joint_crema_ravdess",
+    "device": "cuda",
+    "samples": 30,
+    "total_params": 94569617,
+    "disk_size_mb": 361.05,
+    "model_only_mean_ms": 25.08,
+    "model_only_p95_ms": 30.75,
+    "e2e_mean_ms": 26.06,
+    "e2e_p95_ms": 30.43
+  }
+]

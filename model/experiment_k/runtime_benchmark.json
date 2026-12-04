@@ -1,0 +1,28 @@
+{
+  "scalability_workloads": [
+    {
+      "n_topics": 3,
+      "n_questions": 90,
+      "iterations": 200,
+      "mean_decision_ms": 0.0133
+    },
+    {
+      "n_topics": 10,
+      "n_questions": 500,
+      "iterations": 200,
+      "mean_decision_ms": 0.0396
+    },
+    {
+      "n_topics": 50,
+      "n_questions": 1000,
+      "iterations": 200,
+      "mean_decision_ms": 0.1285
+    },
+    {
+      "n_topics": 100,
+      "n_questions": 5000,
+      "iterations": 200,
+      "mean_decision_ms": 0.3296
+    }
+  ]
+}

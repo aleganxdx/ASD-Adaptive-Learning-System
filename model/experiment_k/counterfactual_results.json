@@ -1,0 +1,22 @@
+{
+  "Happy_to_Angry": {
+    "legacy_policy_changed": true,
+    "performance_only_academic_changed": false,
+    "contextual_assistance_academic_changed": false
+  },
+  "High_gaze_to_low_gaze": {
+    "legacy_policy_changed": true,
+    "performance_only_academic_changed": false,
+    "contextual_assistance_academic_changed": false
+  },
+  "Speech_to_silence": {
+    "legacy_policy_changed": false,
+    "performance_only_academic_changed": false,
+    "contextual_assistance_academic_changed": false
+  },
+  "Visible_to_unavailable_face": {
+    "legacy_policy_changed": true,
+    "performance_only_academic_changed": false,
+    "contextual_assistance_academic_changed": false
+  }
+}

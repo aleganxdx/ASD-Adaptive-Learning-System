@@ -1,0 +1,22 @@
+Model: kdef_residual_cnn_ft
+Date: 2026-11-26 19:18:18
+KDEF Held-Out Test Accuracy: 93.73% (n=335)
+FER2013 Cross-Eval Accuracy: 61.55% (n=5212)
+Params: 913,188 | Size: 10.66 MB | Latency: {'mean_ms': 16.24, 'p50_ms': 16.0, 'p95_ms': 17.68}
+
+              precision    recall  f1-score   support
+
+       angry     0.8953    0.9167    0.9059        84
+       happy     1.0000    1.0000    1.0000        84
+     neutral     0.9419    0.9643    0.9529        84
+         sad     0.9114    0.8675    0.8889        83
+
+    accuracy                         0.9373       335
+   macro avg     0.9372    0.9371    0.9369       335
+weighted avg     0.9372    0.9373    0.9371       335
+
+Confusion Matrix:
+[[77  0  2  5]
+ [ 0 84  0  0]
+ [ 1  0 81  2]
+ [ 8  0  3 72]]

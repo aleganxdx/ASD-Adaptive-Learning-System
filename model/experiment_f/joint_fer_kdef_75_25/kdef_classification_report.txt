@@ -1,0 +1,20 @@
+Experiment: joint_fer_kdef_75_25 | Domain: kdef
+Samples: 335 (correct=311, incorrect=24)
+Accuracy: 92.84% | Macro-F1: 0.9280 | Weighted-F1: 0.9282
+
+              precision    recall  f1-score   support
+
+       angry     0.9070    0.9286    0.9176        84
+       happy     0.9881    0.9881    0.9881        84
+     neutral     0.9405    0.9405    0.9405        84
+         sad     0.8765    0.8554    0.8659        83
+
+    accuracy                         0.9284       335
+   macro avg     0.9280    0.9281    0.9280       335
+weighted avg     0.9282    0.9284    0.9282       335
+
+Confusion Matrix:
+[[78  0  1  5]
+ [ 1 83  0  0]
+ [ 0  0 79  5]
+ [ 7  1  4 71]]

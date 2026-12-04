@@ -1,0 +1,88 @@
+{
+  "model_path": "d:\\projects\\ASD-main\\model\\experiment_h\\h3_wav2vec2_joint_crema_ravdess",
+  "split": "development_eval",
+  "device": "cuda",
+  "samples": 970,
+  "speakers": 18,
+  "inference_errors": 0,
+  "fallbacks": 0,
+  "accuracy": 0.7959,
+  "balanced_accuracy": 0.7989,
+  "macro_f1": 0.7923,
+  "weighted_f1": 0.7924,
+  "ece": 0.0977,
+  "brier": 0.3177,
+  "mean_confidence": 0.8936,
+  "mean_latency_ms": 38.652,
+  "p95_latency_ms": 42.419,
+  "per_class": {
+    "angry": {
+      "precision": 0.7275,
+      "recall": 0.9643,
+      "f1": 0.8294,
+      "support": 252
+    },
+    "happy": {
+      "precision": 0.9444,
+      "recall": 0.6071,
+      "f1": 0.7391,
+      "support": 252
+    },
+    "neutral": {
+      "precision": 0.7132,
+      "recall": 0.8791,
+      "f1": 0.7875,
+      "support": 215
+    },
+    "sad": {
+      "precision": 0.8947,
+      "recall": 0.745,
+      "f1": 0.813,
+      "support": 251
+    }
+  },
+  "confusion_matrix": [
+    [
+      243,
+      2,
+      6,
+      1
+    ],
+    [
+      65,
+      153,
+      21,
+      13
+    ],
+    [
+      13,
+      5,
+      189,
+      8
+    ],
+    [
+      13,
+      2,
+      49,
+      187
+    ]
+  ],
+  "speaker_bootstrap": {
+    "accuracy_ci95": [
+      0.7412,
+      0.8426
+    ],
+    "macro_f1_ci95": [
+      0.7357,
+      0.8409
+    ],
+    "n_speakers": 18,
+    "n_boot": 1000
+  },
+  "paired_vs_baseline": {
+    "n01_b_better": 378,
+    "n10_a_better": 29,
+    "chi2_cc": 297.5528,
+    "p_value": 1.1244377725929803e-66
+  }
+}

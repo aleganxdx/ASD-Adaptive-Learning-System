@@ -1,0 +1,28 @@
+{
+  "active_config": {
+    "facial_model_variant": "f2",
+    "facial_model_path": "d:\\projects\\ASD-main\\model\\experiment_f\\joint_fer_kdef_75_25\\best_model.h5",
+    "facial_device": "cpu",
+    "voice_model_variant": "h3",
+    "voice_model_path": "d:\\projects\\ASD-main\\model\\experiment_h\\h3_wav2vec2_joint_crema_ravdess",
+    "voice_device": "auto",
+    "fusion_mode": "confidence_weighted",
+    "enable_experimental_fusion": true,
+    "engagement_mode": "canonical_non_penalizing",
+    "engagement_ema_alpha": 0.35,
+    "enable_experimental_engagement": true,
+    "bkt_parameter_mode": "production",
+    "bandit_reward_mode": "binary_correctness",
+    "adaptive_policy_mode": "mastery_constrained_thompson",
+    "enable_experimental_adaptation": true
+  },
+  "requests": 60,
+  "errors": 0,
+  "elapsed_sec": 0.29,
+  "question_next_mean_ms": 4.49,
+  "question_next_p95_ms": 6.34,
+  "question_submit_mean_ms": 4.02,
+  "question_submit_p95_ms": 5.78,
+  "rss_start_mb": 375.9,
+  "rss_end_mb": 378.9
+}

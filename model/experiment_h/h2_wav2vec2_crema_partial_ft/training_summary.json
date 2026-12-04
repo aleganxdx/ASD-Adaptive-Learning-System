@@ -1,0 +1,22 @@
+{
+  "experiment": "h2_wav2vec2_crema_partial_ft",
+  "mode": "partial_top4",
+  "base_model": "superb/wav2vec2-base-superb-er",
+  "datasets": [
+    "crema_d"
+  ],
+  "train_samples": 3335,
+  "val_samples": 594,
+  "trainable_params": 28550916,
+  "total_params": 94569617,
+  "best_epoch": 8,
+  "best_val_macro_f1": 0.7798,
+  "total_train_sec": 975.8,
+  "device": "cuda",
+  "class_weights": [
+    0.9639,
+    0.9639,
+    1.1267,
+    0.9639
+  ]
+}

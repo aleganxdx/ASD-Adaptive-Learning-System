@@ -1,0 +1,59 @@
+{
+  "architecture": "residual_cnn_clean_aug",
+  "train_dir": "D:\\projects\\ASD-main\\dataset\\train_clean",
+  "timestamp": "2026-11-26 04:15:55",
+  "seed": 20261125,
+  "config": {
+    "epochs_run": 45,
+    "best_epoch": 44,
+    "batch_size": 64,
+    "learning_rate": 0.0005,
+    "val_split": 0.2,
+    "weight_mode": "balanced",
+    "class_weights": {
+      "0": 1.3431923331130204,
+      "1": 0.7225777777777778,
+      "2": 1.0527065527065527,
+      "3": 1.0850240256273358
+    },
+    "augmentation": "rotation=10, shift=0.06, zoom=0.06, hflip=True (no brightness/shear)"
+  },
+  "validation": {
+    "accuracy": 0.7097,
+    "best_val_loss": 0.7749,
+    "samples": 4065
+  },
+  "test_development": {
+    "accuracy": 0.7276,
+    "samples": 5212,
+    "macro_precision": 0.7147,
+    "macro_recall": 0.713,
+    "macro_f1": 0.7123,
+    "per_class": {
+      "angry": {
+        "precision": 0.6815,
+        "recall": 0.6722,
+        "f1": 0.6768,
+        "support": 958
+      },
+      "happy": {
+        "precision": 0.9256,
+        "recall": 0.8348,
+        "f1": 0.8779,
+        "support": 1774
+      },
+      "neutral": {
+        "precision": 0.6157,
+        "recall": 0.7186,
+        "f1": 0.6632,
+        "support": 1233
+      },
+      "sad": {
+        "precision": 0.636,
+        "recall": 0.6263,
+        "f1": 0.6311,
+        "support": 1247
+      }
+    }
+  }
+}

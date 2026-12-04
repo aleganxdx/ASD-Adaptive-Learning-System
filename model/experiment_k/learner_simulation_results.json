@@ -1,0 +1,116 @@
+{
+  "note": "Synthetic learner progression simulations (not real learner data)",
+  "environments": {
+    "bkt_compatible": {
+      "random_eligible": {
+        "final_latent_mastery": 0.6734,
+        "mastery_gain": 0.4799,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.2125
+      },
+      "existing_production": {
+        "final_latent_mastery": 0.5147,
+        "mastery_gain": 0.3213,
+        "topic_coverage": 0.8,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.0
+      },
+      "standard_thompson": {
+        "final_latent_mastery": 0.5831,
+        "mastery_gain": 0.3896,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.0807
+      },
+      "mastery_constrained_thompson": {
+        "final_latent_mastery": 0.6793,
+        "mastery_gain": 0.4858,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.0187
+      },
+      "contextual_assistance": {
+        "final_latent_mastery": 0.6793,
+        "mastery_gain": 0.4858,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.0187
+      }
+    },
+    "logistic_irt": {
+      "random_eligible": {
+        "final_latent_mastery": 0.6769,
+        "mastery_gain": 0.4835,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.2216
+      },
+      "existing_production": {
+        "final_latent_mastery": 0.4873,
+        "mastery_gain": 0.2939,
+        "topic_coverage": 0.6333,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.0
+      },
+      "standard_thompson": {
+        "final_latent_mastery": 0.6217,
+        "mastery_gain": 0.4282,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.108
+      },
+      "mastery_constrained_thompson": {
+        "final_latent_mastery": 0.6871,
+        "mastery_gain": 0.4937,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.0227
+      },
+      "contextual_assistance": {
+        "final_latent_mastery": 0.6871,
+        "mastery_gain": 0.4937,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.0227
+      }
+    },
+    "heterogeneous": {
+      "random_eligible": {
+        "final_latent_mastery": 0.7209,
+        "mastery_gain": 0.5275,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.2074
+      },
+      "existing_production": {
+        "final_latent_mastery": 0.5149,
+        "mastery_gain": 0.3215,
+        "topic_coverage": 0.7167,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.0
+      },
+      "standard_thompson": {
+        "final_latent_mastery": 0.6146,
+        "mastery_gain": 0.4212,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.0778
+      },
+      "mastery_constrained_thompson": {
+        "final_latent_mastery": 0.7223,
+        "mastery_gain": 0.5289,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.017
+      },
+      "contextual_assistance": {
+        "final_latent_mastery": 0.7223,
+        "mastery_gain": 0.5289,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "difficulty_oscillation": 0.017
+      }
+    }
+  }
+}

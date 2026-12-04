@@ -1,0 +1,660 @@
+[
+  {
+    "model": "Production CNN",
+    "checkpoint": "D:\\projects\\ASD-main\\model\\emotion_model.h5",
+    "sha256": "56660ce57f1bac0efbf761430ac5d52973525780d6816c69b814fefde303baa9",
+    "g3a_aligned_dnn": {
+      "samples": 122,
+      "correct": 71,
+      "incorrect": 51,
+      "accuracy": 0.582,
+      "balanced_accuracy": 0.578,
+      "macro_precision": 0.7422,
+      "macro_recall": 0.578,
+      "macro_f1": 0.5467,
+      "weighted_f1": 0.5494,
+      "ece_10bin": 0.169,
+      "brier_score": 0.5304,
+      "cluster_bootstrap_95ci": {
+        "acc_ci95": [
+          0.4705,
+          0.688
+        ],
+        "macro_f1_ci95": [
+          0.4295,
+          0.649
+        ],
+        "bal_acc_ci95": [
+          0.4684,
+          0.6797
+        ]
+      },
+      "confidence_thresholds": {
+        "0.40": {
+          "coverage": 0.9918,
+          "n_retained": 121,
+          "accuracy": 0.5785
+        },
+        "0.50": {
+          "coverage": 0.8607,
+          "n_retained": 105,
+          "accuracy": 0.6476
+        },
+        "0.60": {
+          "coverage": 0.7541,
+          "n_retained": 92,
+          "accuracy": 0.7174
+        },
+        "0.70": {
+          "coverage": 0.6066,
+          "n_retained": 74,
+          "accuracy": 0.7703
+        },
+        "0.80": {
+          "coverage": 0.4672,
+          "n_retained": 57,
+          "accuracy": 0.8246
+        }
+      },
+      "per_class": {
+        "angry": {
+          "precision": 1.0,
+          "recall": 0.1,
+          "f1": 0.1818,
+          "support": 30
+        },
+        "happy": {
+          "precision": 0.9615,
+          "recall": 0.8065,
+          "f1": 0.8772,
+          "support": 31
+        },
+        "neutral": {
+          "precision": 0.6071,
+          "recall": 0.5667,
+          "f1": 0.5862,
+          "support": 30
+        },
+        "sad": {
+          "precision": 0.4,
+          "recall": 0.8387,
+          "f1": 0.5417,
+          "support": 31
+        }
+      }
+    },
+    "g3b_production_haar": {
+      "eligible_samples": 122,
+      "detected_samples": 122,
+      "failed_detections": 0,
+      "detection_rate": 1.0,
+      "conditional_accuracy": 0.6393,
+      "end_to_end_correct": 78,
+      "end_to_end_accuracy": 0.6393
+    }
+  },
+  {
+    "model": "residual_cnn_sad_boost",
+    "checkpoint": "D:\\projects\\ASD-main\\model\\experiment_residual_cnn_sad_boost\\residual_cnn_sad_boost_best.h5",
+    "sha256": "549590e8ce7f548859eb90f56e06bad655129c01d2878ffc3f44998356fc2276",
+    "g3a_aligned_dnn": {
+      "samples": 122,
+      "correct": 66,
+      "incorrect": 56,
+      "accuracy": 0.541,
+      "balanced_accuracy": 0.5371,
+      "macro_precision": 0.4721,
+      "macro_recall": 0.5371,
+      "macro_f1": 0.4822,
+      "weighted_f1": 0.4854,
+      "ece_10bin": 0.2298,
+      "brier_score": 0.6098,
+      "cluster_bootstrap_95ci": {
+        "acc_ci95": [
+          0.4297,
+          0.6457
+        ],
+        "macro_f1_ci95": [
+          0.3843,
+          0.5715
+        ],
+        "bal_acc_ci95": [
+          0.4288,
+          0.6387
+        ]
+      },
+      "confidence_thresholds": {
+        "0.40": {
+          "coverage": 0.9918,
+          "n_retained": 121,
+          "accuracy": 0.5455
+        },
+        "0.50": {
+          "coverage": 0.9344,
+          "n_retained": 114,
+          "accuracy": 0.5702
+        },
+        "0.60": {
+          "coverage": 0.8279,
+          "n_retained": 101,
+          "accuracy": 0.6139
+        },
+        "0.70": {
+          "coverage": 0.6803,
+          "n_retained": 83,
+          "accuracy": 0.6988
+        },
+        "0.80": {
+          "coverage": 0.4836,
+          "n_retained": 59,
+          "accuracy": 0.7797
+        }
+      },
+      "per_class": {
+        "angry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 30
+        },
+        "happy": {
+          "precision": 0.9583,
+          "recall": 0.7419,
+          "f1": 0.8364,
+          "support": 31
+        },
+        "neutral": {
+          "precision": 0.5455,
+          "recall": 0.6,
+          "f1": 0.5714,
+          "support": 30
+        },
+        "sad": {
+          "precision": 0.3846,
+          "recall": 0.8065,
+          "f1": 0.5208,
+          "support": 31
+        }
+      }
+    },
+    "g3b_production_haar": {
+      "eligible_samples": 122,
+      "detected_samples": 122,
+      "failed_detections": 0,
+      "detection_rate": 1.0,
+      "conditional_accuracy": 0.5738,
+      "end_to_end_correct": 70,
+      "end_to_end_accuracy": 0.5738
+    }
+  },
+  {
+    "model": "D2: residual_cnn_l2",
+    "checkpoint": "D:\\projects\\ASD-main\\model\\experiment_residual_cnn_l2\\residual_cnn_l2_best.h5",
+    "sha256": "cfd6bd19001d19bcbb234b453692635065b926b866fedf90ac10f3fd8034a337",
+    "g3a_aligned_dnn": {
+      "samples": 122,
+      "correct": 62,
+      "incorrect": 60,
+      "accuracy": 0.5082,
+      "balanced_accuracy": 0.5038,
+      "macro_precision": 0.7203,
+      "macro_recall": 0.5038,
+      "macro_f1": 0.4607,
+      "weighted_f1": 0.4637,
+      "ece_10bin": 0.2252,
+      "brier_score": 0.6485,
+      "cluster_bootstrap_95ci": {
+        "acc_ci95": [
+          0.3934,
+          0.6281
+        ],
+        "macro_f1_ci95": [
+          0.3233,
+          0.5793
+        ],
+        "bal_acc_ci95": [
+          0.3925,
+          0.6228
+        ]
+      },
+      "confidence_thresholds": {
+        "0.40": {
+          "coverage": 1.0,
+          "n_retained": 122,
+          "accuracy": 0.5082
+        },
+        "0.50": {
+          "coverage": 0.877,
+          "n_retained": 107,
+          "accuracy": 0.5421
+        },
+        "0.60": {
+          "coverage": 0.7131,
+          "n_retained": 87,
+          "accuracy": 0.5747
+        },
+        "0.70": {
+          "coverage": 0.5656,
+          "n_retained": 69,
+          "accuracy": 0.6667
+        },
+        "0.80": {
+          "coverage": 0.4426,
+          "n_retained": 54,
+          "accuracy": 0.7037
+        }
+      },
+      "per_class": {
+        "angry": {
+          "precision": 1.0,
+          "recall": 0.0333,
+          "f1": 0.0645,
+          "support": 30
+        },
+        "happy": {
+          "precision": 0.9524,
+          "recall": 0.6452,
+          "f1": 0.7692,
+          "support": 31
+        },
+        "neutral": {
+          "precision": 0.5652,
+          "recall": 0.4333,
+          "f1": 0.4906,
+          "support": 30
+        },
+        "sad": {
+          "precision": 0.3636,
+          "recall": 0.9032,
+          "f1": 0.5185,
+          "support": 31
+        }
+      }
+    },
+    "g3b_production_haar": {
+      "eligible_samples": 122,
+      "detected_samples": 122,
+      "failed_detections": 0,
+      "detection_rate": 1.0,
+      "conditional_accuracy": 0.5656,
+      "end_to_end_correct": 69,
+      "end_to_end_accuracy": 0.5656
+    }
+  },
+  {
+    "model": "E1: kdef_residual_cnn_ft",
+    "checkpoint": "D:\\projects\\ASD-main\\model\\experiment_e_kdef\\kdef_residual_cnn_ft_best.h5",
+    "sha256": "901fb33a72b7d665629652d40a86a51b04bc3fba9cb2d1a72def1a1faebce49d",
+    "g3a_aligned_dnn": {
+      "samples": 122,
+      "correct": 78,
+      "incorrect": 44,
+      "accuracy": 0.6393,
+      "balanced_accuracy": 0.6366,
+      "macro_precision": 0.6653,
+      "macro_recall": 0.6366,
+      "macro_f1": 0.6077,
+      "weighted_f1": 0.6104,
+      "ece_10bin": 0.226,
+      "brier_score": 0.5518,
+      "cluster_bootstrap_95ci": {
+        "acc_ci95": [
+          0.5455,
+          0.7222
+        ],
+        "macro_f1_ci95": [
+          0.5072,
+          0.6949
+        ],
+        "bal_acc_ci95": [
+          0.5433,
+          0.7182
+        ]
+      },
+      "confidence_thresholds": {
+        "0.40": {
+          "coverage": 0.9918,
+          "n_retained": 121,
+          "accuracy": 0.6446
+        },
+        "0.50": {
+          "coverage": 0.918,
+          "n_retained": 112,
+          "accuracy": 0.6607
+        },
+        "0.60": {
+          "coverage": 0.8361,
+          "n_retained": 102,
+          "accuracy": 0.7157
+        },
+        "0.70": {
+          "coverage": 0.7869,
+          "n_retained": 96,
+          "accuracy": 0.6979
+        },
+        "0.80": {
+          "coverage": 0.6967,
+          "n_retained": 85,
+          "accuracy": 0.6824
+        }
+      },
+      "per_class": {
+        "angry": {
+          "precision": 0.625,
+          "recall": 0.1667,
+          "f1": 0.2632,
+          "support": 30
+        },
+        "happy": {
+          "precision": 0.9643,
+          "recall": 0.871,
+          "f1": 0.9153,
+          "support": 31
+        },
+        "neutral": {
+          "precision": 0.5111,
+          "recall": 0.7667,
+          "f1": 0.6133,
+          "support": 30
+        },
+        "sad": {
+          "precision": 0.561,
+          "recall": 0.7419,
+          "f1": 0.6389,
+          "support": 31
+        }
+      }
+    },
+    "g3b_production_haar": {
+      "eligible_samples": 122,
+      "detected_samples": 122,
+      "failed_detections": 0,
+      "detection_rate": 1.0,
+      "conditional_accuracy": 0.5984,
+      "end_to_end_correct": 73,
+      "end_to_end_accuracy": 0.5984
+    }
+  },
+  {
+    "model": "F1: joint_fer_kdef_natural",
+    "checkpoint": "D:\\projects\\ASD-main\\model\\experiment_f\\joint_fer_kdef_natural\\best_model.h5",
+    "sha256": "c05303ced9c6602c95543383f6c12ae67b84a30edd51ecc94cfd255c3afba2ef",
+    "g3a_aligned_dnn": {
+      "samples": 122,
+      "correct": 62,
+      "incorrect": 60,
+      "accuracy": 0.5082,
+      "balanced_accuracy": 0.5048,
+      "macro_precision": 0.7113,
+      "macro_recall": 0.5048,
+      "macro_f1": 0.4582,
+      "weighted_f1": 0.4607,
+      "ece_10bin": 0.2716,
+      "brier_score": 0.663,
+      "cluster_bootstrap_95ci": {
+        "acc_ci95": [
+          0.3934,
+          0.6281
+        ],
+        "macro_f1_ci95": [
+          0.3273,
+          0.574
+        ],
+        "bal_acc_ci95": [
+          0.3927,
+          0.624
+        ]
+      },
+      "confidence_thresholds": {
+        "0.40": {
+          "coverage": 1.0,
+          "n_retained": 122,
+          "accuracy": 0.5082
+        },
+        "0.50": {
+          "coverage": 0.9344,
+          "n_retained": 114,
+          "accuracy": 0.5263
+        },
+        "0.60": {
+          "coverage": 0.7869,
+          "n_retained": 96,
+          "accuracy": 0.5729
+        },
+        "0.70": {
+          "coverage": 0.6967,
+          "n_retained": 85,
+          "accuracy": 0.6235
+        },
+        "0.80": {
+          "coverage": 0.5738,
+          "n_retained": 70,
+          "accuracy": 0.6714
+        }
+      },
+      "per_class": {
+        "angry": {
+          "precision": 1.0,
+          "recall": 0.0333,
+          "f1": 0.0645,
+          "support": 30
+        },
+        "happy": {
+          "precision": 0.9444,
+          "recall": 0.5484,
+          "f1": 0.6939,
+          "support": 31
+        },
+        "neutral": {
+          "precision": 0.5152,
+          "recall": 0.5667,
+          "f1": 0.5397,
+          "support": 30
+        },
+        "sad": {
+          "precision": 0.3857,
+          "recall": 0.871,
+          "f1": 0.5347,
+          "support": 31
+        }
+      }
+    },
+    "g3b_production_haar": {
+      "eligible_samples": 122,
+      "detected_samples": 122,
+      "failed_detections": 0,
+      "detection_rate": 1.0,
+      "conditional_accuracy": 0.5738,
+      "end_to_end_correct": 70,
+      "end_to_end_accuracy": 0.5738
+    }
+  },
+  {
+    "model": "F2: joint_fer_kdef_75_25",
+    "checkpoint": "D:\\projects\\ASD-main\\model\\experiment_f\\joint_fer_kdef_75_25\\best_model.h5",
+    "sha256": "5f332d5a9233af6b926a71a8a1e68d72acd218519ba63746f990d3cca183a782",
+    "g3a_aligned_dnn": {
+      "samples": 122,
+      "correct": 74,
+      "incorrect": 48,
+      "accuracy": 0.6066,
+      "balanced_accuracy": 0.6043,
+      "macro_precision": 0.7344,
+      "macro_recall": 0.6043,
+      "macro_f1": 0.5866,
+      "weighted_f1": 0.5888,
+      "ece_10bin": 0.2241,
+      "brier_score": 0.5479,
+      "cluster_bootstrap_95ci": {
+        "acc_ci95": [
+          0.466,
+          0.7417
+        ],
+        "macro_f1_ci95": [
+          0.4355,
+          0.722
+        ],
+        "bal_acc_ci95": [
+          0.464,
+          0.7375
+        ]
+      },
+      "confidence_thresholds": {
+        "0.40": {
+          "coverage": 0.9918,
+          "n_retained": 121,
+          "accuracy": 0.6033
+        },
+        "0.50": {
+          "coverage": 0.9016,
+          "n_retained": 110,
+          "accuracy": 0.6
+        },
+        "0.60": {
+          "coverage": 0.8279,
+          "n_retained": 101,
+          "accuracy": 0.6436
+        },
+        "0.70": {
+          "coverage": 0.6967,
+          "n_retained": 85,
+          "accuracy": 0.7176
+        },
+        "0.80": {
+          "coverage": 0.541,
+          "n_retained": 66,
+          "accuracy": 0.803
+        }
+      },
+      "per_class": {
+        "angry": {
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333,
+          "support": 30
+        },
+        "happy": {
+          "precision": 0.9583,
+          "recall": 0.7419,
+          "f1": 0.8364,
+          "support": 31
+        },
+        "neutral": {
+          "precision": 0.4681,
+          "recall": 0.7333,
+          "f1": 0.5714,
+          "support": 30
+        },
+        "sad": {
+          "precision": 0.5111,
+          "recall": 0.7419,
+          "f1": 0.6053,
+          "support": 31
+        }
+      }
+    },
+    "g3b_production_haar": {
+      "eligible_samples": 122,
+      "detected_samples": 122,
+      "failed_detections": 0,
+      "detection_rate": 1.0,
+      "conditional_accuracy": 0.5984,
+      "end_to_end_correct": 73,
+      "end_to_end_accuracy": 0.5984
+    }
+  },
+  {
+    "model": "F3: joint_fer_kdef_50_50",
+    "checkpoint": "D:\\projects\\ASD-main\\model\\experiment_f\\joint_fer_kdef_50_50\\best_model.h5",
+    "sha256": "af606022716d1426e2073059cc118a53a3cd965c3f35cd1821ad40885968f35f",
+    "g3a_aligned_dnn": {
+      "samples": 122,
+      "correct": 71,
+      "incorrect": 51,
+      "accuracy": 0.582,
+      "balanced_accuracy": 0.579,
+      "macro_precision": 0.7331,
+      "macro_recall": 0.579,
+      "macro_f1": 0.5308,
+      "weighted_f1": 0.5337,
+      "ece_10bin": 0.2289,
+      "brier_score": 0.587,
+      "cluster_bootstrap_95ci": {
+        "acc_ci95": [
+          0.4878,
+          0.6721
+        ],
+        "macro_f1_ci95": [
+          0.4302,
+          0.6234
+        ],
+        "bal_acc_ci95": [
+          0.4879,
+          0.6688
+        ]
+      },
+      "confidence_thresholds": {
+        "0.40": {
+          "coverage": 0.9918,
+          "n_retained": 121,
+          "accuracy": 0.5868
+        },
+        "0.50": {
+          "coverage": 0.9262,
+          "n_retained": 113,
+          "accuracy": 0.6106
+        },
+        "0.60": {
+          "coverage": 0.8033,
+          "n_retained": 98,
+          "accuracy": 0.6735
+        },
+        "0.70": {
+          "coverage": 0.7541,
+          "n_retained": 92,
+          "accuracy": 0.6739
+        },
+        "0.80": {
+          "coverage": 0.6311,
+          "n_retained": 77,
+          "accuracy": 0.7273
+        }
+      },
+      "per_class": {
+        "angry": {
+          "precision": 1.0,
+          "recall": 0.0667,
+          "f1": 0.125,
+          "support": 30
+        },
+        "happy": {
+          "precision": 0.9545,
+          "recall": 0.6774,
+          "f1": 0.7925,
+          "support": 31
+        },
+        "neutral": {
+          "precision": 0.4681,
+          "recall": 0.7333,
+          "f1": 0.5714,
+          "support": 30
+        },
+        "sad": {
+          "precision": 0.5098,
+          "recall": 0.8387,
+          "f1": 0.6341,
+          "support": 31
+        }
+      }
+    },
+    "g3b_production_haar": {
+      "eligible_samples": 122,
+      "detected_samples": 122,
+      "failed_detections": 0,
+      "detection_rate": 1.0,
+      "conditional_accuracy": 0.5902,
+      "end_to_end_correct": 72,
+      "end_to_end_accuracy": 0.5902
+    }
+  }
+]

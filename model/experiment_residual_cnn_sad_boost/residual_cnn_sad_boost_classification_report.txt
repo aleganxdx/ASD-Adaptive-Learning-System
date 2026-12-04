@@ -1,0 +1,21 @@
+Model: residual_cnn_sad_boost
+Date: 2026-11-26 06:25:27
+Test Accuracy: 73.70%
+Test Samples: 5212
+
+              precision    recall  f1-score   support
+
+       angry     0.7117    0.6649    0.6875       958
+       happy     0.9221    0.8670    0.8937      1774
+     neutral     0.6348    0.6796    0.6565      1233
+         sad     0.6230    0.6640    0.6429      1247
+
+    accuracy                         0.7370      5212
+   macro avg     0.7229    0.7189    0.7201      5212
+weighted avg     0.7439    0.7370    0.7397      5212
+
+Confusion Matrix:
+[[ 637   23  120  178]
+ [  64 1538  116   56]
+ [  61   67  838  267]
+ [ 133   40  246  828]]

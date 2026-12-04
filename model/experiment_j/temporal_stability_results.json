@@ -1,0 +1,32 @@
+{
+  "raw_unsmoothed": {
+    "noisy_std": 0.098,
+    "noisy_mean_abs_step_delta": 0.1366,
+    "final_after_step_to_0.40": 0.4
+  },
+  "ema_alpha_0.25": {
+    "noisy_std": 0.0267,
+    "noisy_mean_abs_step_delta": 0.0207,
+    "final_after_step_to_0.40": 0.4061
+  },
+  "ema_alpha_0.35": {
+    "noisy_std": 0.0351,
+    "noisy_mean_abs_step_delta": 0.0307,
+    "final_after_step_to_0.40": 0.4007
+  },
+  "ema_alpha_0.50": {
+    "noisy_std": 0.0474,
+    "noisy_mean_abs_step_delta": 0.048,
+    "final_after_step_to_0.40": 0.4
+  },
+  "rolling_mean_5": {
+    "noisy_std": 0.0282,
+    "noisy_mean_abs_step_delta": 0.021,
+    "final_after_step_to_0.40": 0.4
+  },
+  "rolling_median_5": {
+    "noisy_std": 0.0228,
+    "noisy_mean_abs_step_delta": 0.0197,
+    "final_after_step_to_0.40": 0.4
+  }
+}

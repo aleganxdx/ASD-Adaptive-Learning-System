@@ -1,0 +1,21 @@
+Model: superb/wav2vec2-base-superb-er
+Split: external_eval
+Accuracy: 0.4048
+Macro-F1: 0.3269
+
+              precision    recall  f1-score   support
+
+       angry     0.4455    0.9375    0.6040        48
+       happy     0.2593    0.1458    0.1867        48
+     neutral     0.3846    0.6250    0.4762        24
+         sad     1.0000    0.0208    0.0408        48
+
+    accuracy                         0.4048       168
+   macro avg     0.5224    0.4323    0.3269       168
+weighted avg     0.5420    0.4048    0.3056       168
+
+Confusion Matrix:
+[[45  1  2  0]
+ [30  7 11  0]
+ [ 7  2 15  0]
+ [19 17 11  1]]

@@ -1,0 +1,61 @@
+{
+  "architecture": "kdef_mobilenetv2",
+  "dataset": "KDEF (subject-independent 48/8/14 split)",
+  "timestamp": "2026-11-26 19:23:32",
+  "seed": 20261125,
+  "total_params": 2422468,
+  "model_size_mb": 24.9,
+  "latency": {
+    "mean_ms": 51.04,
+    "p50_ms": 50.82,
+    "p95_ms": 55.27
+  },
+  "config": {
+    "stage1_epochs": 15,
+    "stage2_epochs": 35,
+    "unfreeze_from": 100
+  },
+  "kdef_validation": {
+    "accuracy": 0.9791,
+    "samples": 191
+  },
+  "kdef_heldout_test": {
+    "accuracy": 0.9015,
+    "samples": 335,
+    "macro_precision": 0.9045,
+    "macro_recall": 0.9013,
+    "macro_f1": 0.9018,
+    "weighted_f1": 0.9019,
+    "per_class": {
+      "angry": {
+        "precision": 0.8706,
+        "recall": 0.881,
+        "f1": 0.8757,
+        "support": 84
+      },
+      "happy": {
+        "precision": 0.9877,
+        "recall": 0.9524,
+        "f1": 0.9697,
+        "support": 84
+      },
+      "neutral": {
+        "precision": 0.8387,
+        "recall": 0.9286,
+        "f1": 0.8814,
+        "support": 84
+      },
+      "sad": {
+        "precision": 0.9211,
+        "recall": 0.8434,
+        "f1": 0.8805,
+        "support": 83
+      }
+    }
+  },
+  "fer2013_cross_eval": {
+    "accuracy": 0.2696,
+    "macro_f1": 0.2468,
+    "samples": 5212
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "I1_facial_only_f2": {
+    "n_speakers": 18,
+    "n_boot": 2000,
+    "accuracy_ci95": [
+      0.4578,
+      0.5753
+    ],
+    "macro_f1_ci95": [
+      0.4223,
+      0.5657
+    ],
+    "balanced_acc_ci95": [
+      0.4752,
+      0.5861
+    ],
+    "gain_over_face_ci95": [
+      0.0,
+      0.0
+    ],
+    "gain_over_voice_ci95": [
+      -0.3649,
+      -0.1808
+    ]
+  },
+  "I2_voice_only_h3": {
+    "n_speakers": 18,
+    "n_boot": 2000,
+    "accuracy_ci95": [
+      0.7412,
+      0.8423
+    ],
+    "macro_f1_ci95": [
+      0.7358,
+      0.8398
+    ],
+    "balanced_acc_ci95": [
+      0.745,
+      0.8441
+    ],
+    "gain_over_face_ci95": [
+      0.1808,
+      0.3649
+    ],
+    "gain_over_voice_ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "I3_fusion_equal_weight": {
+    "n_speakers": 18,
+    "n_boot": 2000,
+    "accuracy_ci95": [
+      0.7794,
+      0.8629
+    ],
+    "macro_f1_ci95": [
+      0.7736,
+      0.8616
+    ],
+    "balanced_acc_ci95": [
+      0.7852,
+      0.8663
+    ],
+    "gain_over_face_ci95": [
+      0.2206,
+      0.3812
+    ],
+    "gain_over_voice_ci95": [
+      0.0,
+      0.0525
+    ]
+  },
+  "I4_fusion_confidence_weighted": {
+    "n_speakers": 18,
+    "n_boot": 2000,
+    "accuracy_ci95": [
+      0.7801,
+      0.865
+    ],
+    "macro_f1_ci95": [
+      0.775,
+      0.8638
+    ],
+    "balanced_acc_ci95": [
+      0.7861,
+      0.8684
+    ],
+    "gain_over_face_ci95": [
+      0.2227,
+      0.3807
+    ],
+    "gain_over_voice_ci95": [
+      0.001,
+      0.0526
+    ]
+  },
+  "I5_fusion_quality_reliability": {
+    "n_speakers": 18,
+    "n_boot": 2000,
+    "accuracy_ci95": [
+      0.7639,
+      0.8502
+    ],
+    "macro_f1_ci95": [
+      0.7574,
+      0.8491
+    ],
+    "balanced_acc_ci95": [
+      0.7704,
+      0.8545
+    ],
+    "gain_over_face_ci95": [
+      0.2082,
+      0.3683
+    ],
+    "gain_over_voice_ci95": [
+      -0.0186,
+      0.0423
+    ]
+  },
+  "I6_fusion_validation_optimised": {
+    "n_speakers": 18,
+    "n_boot": 2000,
+    "accuracy_ci95": [
+      0.7794,
+      0.8629
+    ],
+    "macro_f1_ci95": [
+      0.7736,
+      0.8616
+    ],
+    "balanced_acc_ci95": [
+      0.7852,
+      0.8663
+    ],
+    "gain_over_face_ci95": [
+      0.2206,
+      0.3812
+    ],
+    "gain_over_voice_ci95": [
+      0.0,
+      0.0525
+    ]
+  }
+}

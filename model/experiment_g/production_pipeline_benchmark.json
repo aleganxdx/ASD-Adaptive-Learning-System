@@ -1,0 +1,25 @@
+{
+  "environment": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "python": "3.10.0",
+    "tensorflow": "2.13.1",
+    "opencv": "4.11.0",
+    "intra_op_threads": 0,
+    "inter_op_threads": 0,
+    "gpus": [],
+    "batch_size": 1,
+    "warmup_iters": 10,
+    "benchmark_iters": 200
+  },
+  "model": "F2: joint_fer_kdef_75_25",
+  "pipeline": {
+    "n_iter": 100,
+    "decode_mean_ms": 0.57,
+    "haar_detect_mean_ms": 13.15,
+    "crop_preprocess_mean_ms": 0.2,
+    "inference_and_response_mean_ms": 16.74,
+    "total_pipeline_mean_ms": 30.66,
+    "total_pipeline_p95_ms": 24.5
+  }
+}

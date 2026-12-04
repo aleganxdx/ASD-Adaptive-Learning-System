@@ -1,0 +1,22 @@
+Model: mobilenetv2_stage2
+Date: 2026-11-26 07:08:33
+Test Accuracy: 67.57%
+Model Size: 24.9 MB | Latency: {'mean_ms': 54.67, 'p50_ms': 54.61, 'p95_ms': 59.94}
+Test Samples: 5212
+
+              precision    recall  f1-score   support
+
+       angry     0.6093    0.5908    0.5999       958
+       happy     0.8554    0.8337    0.8444      1774
+     neutral     0.5700    0.6667    0.6146      1233
+         sad     0.5890    0.5253    0.5553      1247
+
+    accuracy                         0.6757      5212
+   macro avg     0.6559    0.6541    0.6536      5212
+weighted avg     0.6789    0.6757    0.6759      5212
+
+Confusion Matrix:
+[[ 566   56  159  177]
+ [ 102 1479  143   50]
+ [  83   98  822  230]
+ [ 178   96  318  655]]

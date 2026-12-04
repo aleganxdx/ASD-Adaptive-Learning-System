@@ -1,0 +1,83 @@
+{
+  "model_path": "superb/wav2vec2-base-superb-er",
+  "split": "external_eval",
+  "device": "cuda",
+  "samples": 168,
+  "speakers": 6,
+  "inference_errors": 0,
+  "fallbacks": 0,
+  "accuracy": 0.4048,
+  "balanced_accuracy": 0.4323,
+  "macro_f1": 0.3269,
+  "weighted_f1": 0.3056,
+  "ece": 0.3725,
+  "brier": 0.8869,
+  "mean_confidence": 0.7772,
+  "mean_latency_ms": 74.453,
+  "p95_latency_ms": 43.621,
+  "per_class": {
+    "angry": {
+      "precision": 0.4455,
+      "recall": 0.9375,
+      "f1": 0.604,
+      "support": 48
+    },
+    "happy": {
+      "precision": 0.2593,
+      "recall": 0.1458,
+      "f1": 0.1867,
+      "support": 48
+    },
+    "neutral": {
+      "precision": 0.3846,
+      "recall": 0.625,
+      "f1": 0.4762,
+      "support": 24
+    },
+    "sad": {
+      "precision": 1.0,
+      "recall": 0.0208,
+      "f1": 0.0408,
+      "support": 48
+    }
+  },
+  "confusion_matrix": [
+    [
+      45,
+      1,
+      2,
+      0
+    ],
+    [
+      30,
+      7,
+      11,
+      0
+    ],
+    [
+      7,
+      2,
+      15,
+      0
+    ],
+    [
+      19,
+      17,
+      11,
+      1
+    ]
+  ],
+  "speaker_bootstrap": {
+    "accuracy_ci95": [
+      0.369,
+      0.4405
+    ],
+    "macro_f1_ci95": [
+      0.2875,
+      0.3748
+    ],
+    "n_speakers": 6,
+    "n_boot": 1000
+  },
+  "paired_vs_baseline": null
+}

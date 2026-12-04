@@ -105,3 +105,53 @@ def predict_emotion(color_roi):
     if best_conf >= MIN_CONFIDENCE:
         return EMOTIONS[best_idx], round(best_conf * 100, 1)
     return None, 0.0
+
+
+def predict_emotion_canonical(color_roi, signal_quality=1.0, model_id=None, timestamp=None):
+    """Return canonical four-class facial prediction dict (Phase I2)."""
+    import os
+    import time
+
+    ts = float(time.time() if timestamp is None else timestamp)
+    resolved_model_id = model_id or os.path.basename(os.path.dirname(MODEL_PATH)) or "facial_cnn"
+    if color_roi is None or getattr(color_roi, "size", 0) == 0:
+        return {
+            "probabilities": {e: 0.0 for e in EMOTIONS},
+            "predicted_emotion": None,
+            "confidence": 0.0,
+            "available": False,
+            "signal_quality": 0.0,
+            "timestamp": ts,
+            "model_id": resolved_model_id,
+            "is_fallback": False,
+        }
+
+    inp = preprocess_face(color_roi)
+    probs = np.asarray(predict_fast(inp), dtype=np.float64)
+    probs = np.where(np.isfinite(probs) & (probs >= 0.0), probs, 0.0)
+    total = float(np.sum(probs))
+    if total <= 0.0:
+        return {
+            "probabilities": {e: 0.0 for e in EMOTIONS},
+            "predicted_emotion": None,
+            "confidence": 0.0,
+            "available": False,
+            "signal_quality": 0.0,
+            "timestamp": ts,
+            "model_id": resolved_model_id,
+            "is_fallback": False,
+        }
+    probs = probs / total
+    best_idx = int(np.argmax(probs))
+    best_conf = float(probs[best_idx])
+    q = max(0.0, min(1.0, float(signal_quality)))
+    return {
+        "probabilities": {EMOTIONS[i]: float(probs[i]) for i in range(len(EMOTIONS))},
+        "predicted_emotion": EMOTIONS[best_idx],
+        "confidence": best_conf,
+        "available": True,
+        "signal_quality": q,
+        "timestamp": ts,
+        "model_id": resolved_model_id,
+        "is_fallback": False,
+    }

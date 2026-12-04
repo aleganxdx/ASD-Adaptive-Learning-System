@@ -1,0 +1,21 @@
+Model: d:\projects\ASD-main\model\experiment_h\h1_wav2vec2_crema_frozen
+Split: external_eval
+Accuracy: 0.4226
+Macro-F1: 0.2956
+
+              precision    recall  f1-score   support
+
+       angry     0.4087    0.9792    0.5767        48
+       happy     0.4500    0.3750    0.4091        48
+     neutral     0.0000    0.0000    0.0000        24
+         sad     0.4615    0.1250    0.1967        48
+
+    accuracy                         0.4226       168
+   macro avg     0.3301    0.3698    0.2956       168
+weighted avg     0.3772    0.4226    0.3379       168
+
+Confusion Matrix:
+[[47  1  0  0]
+ [30 18  0  0]
+ [17  0  0  7]
+ [21 21  0  6]]

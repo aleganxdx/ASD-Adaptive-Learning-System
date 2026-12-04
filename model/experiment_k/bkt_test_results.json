@@ -1,0 +1,58 @@
+{
+  "K-BKT0_global_rate": {
+    "accuracy": 0.6681,
+    "auroc": 0.5,
+    "auprc": 0.6681,
+    "log_loss": 0.6358,
+    "brier": 0.2219,
+    "ece": 0.0101
+  },
+  "K-BKT1_skill_rate": {
+    "accuracy": 0.6766,
+    "auroc": 0.6258,
+    "auprc": 0.7631,
+    "log_loss": 0.6127,
+    "brier": 0.2114,
+    "ece": 0.0105
+  },
+  "K-BKT2_student_history": {
+    "accuracy": 0.6976,
+    "auroc": 0.6689,
+    "auprc": 0.7796,
+    "log_loss": 0.5912,
+    "brier": 0.2015,
+    "ece": 0.023
+  },
+  "K-BKT3_production_bkt": {
+    "accuracy": 0.6137,
+    "auroc": 0.643,
+    "auprc": 0.7665,
+    "log_loss": 0.6489,
+    "brier": 0.2272,
+    "ece": 0.1335
+  },
+  "K-BKT4_fitted_global_bkt": {
+    "accuracy": 0.7071,
+    "auroc": 0.6839,
+    "auprc": 0.7809,
+    "log_loss": 0.5838,
+    "brier": 0.1983,
+    "ece": 0.0268
+  },
+  "K-BKT5_skill_specific_bkt": {
+    "accuracy": 0.7157,
+    "auroc": 0.7192,
+    "auprc": 0.8199,
+    "log_loss": 0.5636,
+    "brier": 0.1903,
+    "ece": 0.0093
+  },
+  "K-BKT6_pfa_logistic": {
+    "accuracy": 0.709,
+    "auroc": 0.7073,
+    "auprc": 0.8102,
+    "log_loss": 0.5712,
+    "brier": 0.1935,
+    "ece": 0.0128
+  }
+}

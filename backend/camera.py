@@ -47,6 +47,8 @@ else:
     net = None
     LOG_DETECT = False
 from emotion_engine import predict_emotion
+from gaze_tracker import GazeTracker
+from multimodal import engagement_score, fuse_emotion
 
 
 # ── Shared state & locks ──────────────────────────────────────────────────────
@@ -60,7 +62,15 @@ state = {
     "confidence":      0.0,
     "voice_emotion":   "Neutral",
     "voice_confidence": 0.0,
+    "voice_observed_at": None,
     "fused_emotion":   "Neutral",
+    "gaze_score":      None,
+    "gaze_confidence": 0.0,
+    "engagement_features": [],
+    "task_accuracy":  None,
+    "response_time_score": None,
+    "interaction_score": None,
+    "interaction_observed_at": None,
     "fused_emoji":     "😐",
     "attention":       0,
     "engagement":      "disengaged",
@@ -139,6 +149,7 @@ def process_thread():
 
     emotion_buffer   = collections.deque(maxlen=SMOOTH_WINDOW)
     attention_buffer = collections.deque(maxlen=ATTENTION_WINDOW)
+    gaze_tracker = GazeTracker()
 
     frame_count    = 0
     encode_count   = 0
@@ -149,6 +160,8 @@ def process_thread():
     fps_timer      = time.time()
     fps_frames     = 0
     face_found     = False
+    gaze_score = None
+    gaze_confidence = 0.0
 
     while True:
         with _lock:
@@ -231,6 +244,10 @@ def process_thread():
                         last_conf    = conf
                         emotion_buffer.append(last_emotion)
                         attention_buffer.append(last_emotion)
+            gaze_estimate = gaze_tracker.estimate_screen_gaze(
+                cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            ) if face_found else None
+            gaze_score, gaze_confidence = gaze_estimate if gaze_estimate else (None, 0.0)
             # If no detection on this frame, keep previous face info (cached) and skip CNN.
             # This avoids resetting face_found to False on every non‑processing frame.
 
@@ -245,8 +262,40 @@ def process_thread():
         # flood the buffer with ~30+ copies of the same value per second.
 
         # ── Dynamic attention score ──────────────────────────────────────────
-        attention  = compute_attention(attention_buffer)
+        with _lock:
+            voice_emotion = state.get("voice_emotion")
+            voice_confidence = state.get("voice_confidence", 0.0) / 100.0
+            voice_seen = state.get("voice_observed_at")
+            if voice_seen is None or time.time() - voice_seen > 30:
+                voice_confidence = 0.0
+            task_accuracy = state.get("task_accuracy")
+            response_score = state.get("response_time_score")
+            interaction_score = state.get("interaction_score")
+            interaction_seen = state.get("interaction_observed_at")
+            if interaction_seen is None:
+                interaction_score = None
+            else:
+                interaction_score = max(
+                    0.0,
+                    float(interaction_score or 0.0)
+                    * max(0.0, 1.0 - (time.time() - interaction_seen) / 120.0),
+                )
+        engagement_value, engagement_features = engagement_score(
+            face_emotion=smoothed,
+            face_confidence=last_conf / 100.0,
+            voice_emotion=voice_emotion,
+            voice_confidence=voice_confidence,
+            gaze_score=gaze_score,
+            gaze_confidence=gaze_confidence,
+            task_accuracy=task_accuracy,
+            response_time_score=response_score,
+            interaction_score=interaction_score,
+        )
+        attention = engagement_value if engagement_value is not None else compute_attention(attention_buffer)
         engagement = "engaged" if attention >= 50 else "disengaged"
+        fused_emotion = fuse_emotion(
+            smoothed, last_conf / 100.0, voice_emotion, voice_confidence
+        )
         
         # Decide difficulty and content dynamically based on emotion and attention
         if smoothed == "Sad":
@@ -303,9 +352,14 @@ def process_thread():
             state["face_detected"]  = face_found
             state["emotion"]        = smoothed
             state["emoji"]          = EMOTION_EMOJI.get(smoothed, "😐")
+            state["fused_emotion"]  = fused_emotion
+            state["fused_emoji"]    = EMOTION_EMOJI.get(fused_emotion, "😐")
             state["confidence"]     = last_conf
             state["attention"]      = attention
             state["engagement"]     = engagement
+            state["gaze_score"]     = gaze_score
+            state["gaze_confidence"] = gaze_confidence
+            state["engagement_features"] = engagement_features
             state["content"]        = content
             state["difficulty"]     = difficulty
             state["frame_b64"]      = cached_b64
@@ -335,6 +389,7 @@ def process_thread():
 
     with _lock:
         state["camera_running"] = False
+    gaze_tracker.close()
     print("[INFO] Process thread ended.")
 
 

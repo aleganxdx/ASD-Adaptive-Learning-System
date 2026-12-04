@@ -1,0 +1,19 @@
+D2: residual_cnn_l2 — JAFFE G3-A (n=122, 10 subjects)
+Acc=50.82% | BalAcc=50.38% | Macro-F1=0.4607
+
+              precision    recall  f1-score   support
+
+       angry     1.0000    0.0333    0.0645        30
+       happy     0.9524    0.6452    0.7692        31
+     neutral     0.5652    0.4333    0.4906        30
+         sad     0.3636    0.9032    0.5185        31
+
+    accuracy                         0.5082       122
+   macro avg     0.7203    0.5038    0.4607       122
+weighted avg     0.7193    0.5082    0.4637       122
+
+CM:
+[[ 1  0  4 25]
+ [ 0 20  4  7]
+ [ 0  0 13 17]
+ [ 0  1  2 28]]

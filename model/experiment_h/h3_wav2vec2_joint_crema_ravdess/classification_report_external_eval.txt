@@ -1,0 +1,21 @@
+Model: d:\projects\ASD-main\model\experiment_h\h3_wav2vec2_joint_crema_ravdess
+Split: external_eval
+Accuracy: 0.7976
+Macro-F1: 0.7831
+
+              precision    recall  f1-score   support
+
+       angry     0.9375    0.9375    0.9375        48
+       happy     0.7414    0.8958    0.8113        48
+     neutral     0.6552    0.7917    0.7170        24
+         sad     0.8182    0.5625    0.6667        48
+
+    accuracy                         0.7976       168
+   macro avg     0.7881    0.7969    0.7831       168
+weighted avg     0.8070    0.7976    0.7926       168
+
+Confusion Matrix:
+[[45  3  0  0]
+ [ 2 43  2  1]
+ [ 0  0 19  5]
+ [ 1 12  8 27]]

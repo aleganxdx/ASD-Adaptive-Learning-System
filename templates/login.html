@@ -3,66 +3,52 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Login — LearnAdapt</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<title>Sign In — LearnAdapt</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/design-system.css"/>
 <style>
-:root{--bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;--border:rgba(0,0,0,0.08);--border-s:rgba(0,0,0,0.14);--text:#1a1a1a;--muted:#6b6b6b;--accent:#5c6bc0;--accent-l:#e8eaf6;--accent-d:#4a5ab0;--green:#1b6e4b;--green-l:#e0f2eb;--red:#991b1b;--red-l:#fee2e2;--r:14px;--rs:8px}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;position:relative}
-body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none}
-body::before{width:420px;height:420px;background:var(--accent);top:-80px;left:-100px;animation:f1 14s ease-in-out infinite}
-body::after{width:350px;height:350px;background:#7c4dff;bottom:-60px;right:-80px;animation:f2 16s ease-in-out infinite}
-@keyframes f1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,40px)}}
-@keyframes f2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,-30px)}}
-.wrap{position:relative;z-index:1;width:100%;max-width:420px;padding:0 20px;animation:fadeUp .5s ease-out both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-.brand{text-align:center;margin-bottom:32px}
-.brand-icon{width:52px;height:52px;border-radius:14px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:10px;box-shadow:0 8px 24px rgba(92,107,192,.3)}
-.brand-title{font-size:22px;font-weight:700;letter-spacing:-.3px}
-.brand-title span{color:var(--accent)}
-.brand-sub{font-size:12px;color:var(--muted);margin-top:2px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:36px 32px 32px;box-shadow:0 4px 32px rgba(0,0,0,.06)}
-.card h2{font-size:18px;font-weight:600;margin-bottom:4px}
-.card .sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+body{background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px 16px}
+.wrap{width:100%;max-width:440px}
+.brand{text-align:center;margin-bottom:24px}
+.brand-icon{width:48px;height:48px;border-radius:12px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;margin-bottom:10px}
+.brand-title{font-size:22px;font-weight:700;letter-spacing:-0.02em}
+.brand-title span{color:var(--primary)}
+.brand-sub{font-size:13px;color:var(--text-secondary);margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px;box-shadow:var(--shadow-md)}
+.card h1{font-size:20px;font-weight:700;margin:0 0 6px}
+.card .sub{font-size:14px;color:var(--text-secondary);margin-bottom:24px}
 .field{margin-bottom:18px}
-.field label{display:block;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.field input,.field select{width:100%;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:14px;border:1.5px solid var(--border-s);border-radius:10px;background:var(--surface2);color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
-.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92,107,192,.12)}
-.field input::placeholder{color:#b0b0b0}
-.field select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%236b6b6b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
-.role-icons{display:flex;gap:6px;margin-top:8px}
-.role-icon-hint{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);transition:all .2s;cursor:pointer}
-.role-icon-hint.active{border-color:var(--accent);background:var(--accent-l);color:var(--accent);font-weight:600}
-.sbtn{width:100%;padding:12px;margin-top:6px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:#fff;background:var(--accent);border:none;border-radius:10px;cursor:pointer;transition:background .15s,transform .1s,box-shadow .2s;box-shadow:0 4px 14px rgba(92,107,192,.25);position:relative;overflow:hidden}
-.sbtn:hover{background:var(--accent-d);transform:translateY(-1px);box-shadow:0 6px 20px rgba(92,107,192,.3)}
-.sbtn:active{transform:translateY(0)}
-.sbtn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.sbtn .sp{display:none;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;margin:0 auto}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px}
+.field input{width:100%;min-height:44px;padding:10px 14px;font-family:var(--font-sans);font-size:14px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text)}
+.password-control{position:relative}
+.password-control input{padding-right:72px}
+.password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--primary);font:600 13px var(--font-sans);padding:8px 10px;cursor:pointer;border-radius:6px}
+.sbtn{width:100%;min-height:46px;padding:12px;margin-top:6px;font-family:var(--font-sans);font-size:15px;font-weight:600;color:#fff;background:var(--primary);border:none;border-radius:8px;cursor:pointer}
+.sbtn:hover{background:var(--primary-hover)}
+.sbtn:disabled{opacity:.55;cursor:not-allowed}
+.sbtn .sp{display:none;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;margin:0 auto}
 .sbtn.ld .bt{display:none}.sbtn.ld .sp{display:inline-block}
 @keyframes spin{to{transform:rotate(360deg)}}
-.msg{display:none;margin-top:14px;padding:10px 14px;border-radius:9px;font-size:12px;font-weight:500;align-items:center;gap:7px}
-.msg.err{background:var(--red-l);color:var(--red);border:1px solid rgba(153,27,27,.15);animation:shake .35s ease}
-.msg.ok{background:var(--green-l);color:var(--green);border:1px solid rgba(27,110,75,.15)}
-.msg.show{display:flex}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
-.foot{text-align:center;margin-top:20px;font-size:13px;color:var(--muted)}
-.foot a{color:var(--accent);text-decoration:none;font-weight:600;transition:color .15s}
-.foot a:hover{color:var(--accent-d);text-decoration:underline}
-.pipe{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;font-size:11px;color:var(--muted)}
-.pipe .d{width:6px;height:6px;border-radius:50%}
+.msg{display:none;margin-top:14px;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:500}
+.msg.err{background:var(--danger-soft);color:#991B1B;border:1px solid #FECACA}
+.msg.ok{background:var(--progress-soft);color:#0F766E;border:1px solid #99F6E4}
+.msg.show{display:block}
+.foot{text-align:center;margin-top:18px;font-size:14px;color:var(--text-secondary)}
+.foot a{color:var(--primary);text-decoration:none;font-weight:600}
+.foot a:hover{text-decoration:underline}
+.pipe{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px;font-size:12px;color:var(--text-secondary);flex-wrap:wrap}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <div class="brand">
-    <div class="brand-icon">🧠</div>
+    <div class="brand-icon" aria-hidden="true">LA</div>
     <div class="brand-title">Learn<span>Adapt</span></div>
     <div class="brand-sub">ASD Adaptive Learning System</div>
   </div>
   <div class="card">
-    <h2>Welcome back</h2>
-    <p class="sub">Sign in to access your learning dashboard</p>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to access your Student, Parent, or Teacher workspace.</p>
     <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="on">
       <div class="field">
         <label for="username">Username</label>
@@ -70,19 +56,9 @@ body::after{width:350px;height:350px;background:#7c4dff;bottom:-60px;right:-80px
       </div>
       <div class="field">
         <label for="password">Password</label>
-        <input type="password" id="password" name="password" placeholder="Enter your password" required minlength="6" autocomplete="current-password"/>
-      </div>
-      <div class="field">
-        <label for="role">I am a</label>
-        <select id="role" name="role" onchange="updateRoleHints()">
-          <option value="child">👦 Child</option>
-          <option value="parent">👨‍👩‍👦 Parent</option>
-          <option value="teacher">👩‍🏫 Teacher</option>
-        </select>
-        <div class="role-icons" id="roleIcons">
-          <span class="role-icon-hint active" data-r="child">👦 Child</span>
-          <span class="role-icon-hint" data-r="parent">👨‍👩‍👦 Parent</span>
-          <span class="role-icon-hint" data-r="teacher">👩‍🏫 Teacher</span>
+        <div class="password-control">
+          <input type="password" id="password" name="password" placeholder="Enter your password" required minlength="6" autocomplete="current-password"/>
+          <button class="password-toggle" type="button" aria-controls="password" aria-pressed="false" onclick="togglePassword('password', this)">Show</button>
         </div>
       </div>
       <button type="submit" class="sbtn" id="submitBtn">
@@ -90,56 +66,49 @@ body::after{width:350px;height:350px;background:#7c4dff;bottom:-60px;right:-80px
         <div class="sp"></div>
       </button>
     </form>
-    <div class="msg err" id="errMsg"><span>⚠</span><span id="errTxt"></span></div>
-    <div class="msg ok" id="okMsg"><span>✓</span><span id="okTxt"></span></div>
+    <div class="msg err" id="errMsg" role="alert"><span id="errTxt"></span></div>
+    <div class="msg ok" id="okMsg" role="status"><span id="okTxt"></span></div>
   </div>
-  <div class="foot">Don't have an account? <a href="/register_page">Create one</a></div>
+  <div class="foot">Don't have an account? <a href="/register_page">Create an account</a></div>
   <div class="pipe">
-    <span class="d" style="background:var(--green)"></span> FER CNN
-    <span class="d" style="background:var(--green)"></span> Haar Cascade
-    <span class="d" style="background:var(--accent)"></span> BKT
-    <span class="d" style="background:#7c4dff"></span> Thompson Sampling
+    <span>F2 Facial CNN</span>
+    <span>&middot;</span>
+    <span>H3 Wav2Vec2</span>
+    <span>&middot;</span>
+    <span>BKT</span>
+    <span>&middot;</span>
+    <span>Thompson Sampling</span>
   </div>
-</div>
+</main>
 <script>
-function updateRoleHints() {
-  var role = document.getElementById('role').value;
-  document.querySelectorAll('.role-icon-hint').forEach(function(el) {
-    el.classList.toggle('active', el.getAttribute('data-r') === role);
-  });
+function togglePassword(id, button) {
+  var input = document.getElementById(id);
+  var visible = input.type === 'password';
+  input.type = visible ? 'text' : 'password';
+  button.textContent = visible ? 'Hide' : 'Show';
+  button.setAttribute('aria-pressed', String(visible));
 }
-document.querySelectorAll('.role-icon-hint').forEach(function(el) {
-  el.addEventListener('click', function() {
-    document.getElementById('role').value = el.getAttribute('data-r');
-    updateRoleHints();
-  });
-});
 
 function handleLogin(e){
   e.preventDefault();
   var btn=document.getElementById('submitBtn'),eE=document.getElementById('errMsg'),eT=document.getElementById('errTxt'),oE=document.getElementById('okMsg'),oT=document.getElementById('okTxt');
-  var u=document.getElementById('username').value.trim(),p=document.getElementById('password').value,r=document.getElementById('role').value;
+  var u=document.getElementById('username').value.trim(),p=document.getElementById('password').value;
   eE.classList.remove('show');oE.classList.remove('show');
   if(u.length<3){showErr('Username must be at least 3 characters');return}
   if(p.length<6){showErr('Password must be at least 6 characters');return}
   btn.classList.add('ld');btn.disabled=true;
-  fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p,role:r})})
-  .then(function(r){return r.json()})
+  fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})})
+  .then(function(r){return r.json().then(function(data){return {ok:r.ok,data:data}})})
   .then(function(d){
     btn.classList.remove('ld');btn.disabled=false;
-    if(d.success){
-      localStorage.setItem('la_username',d.username);
-      localStorage.setItem('la_logged_in','true');
-      localStorage.setItem('la_role',d.role);
-      if(d.child_id) localStorage.setItem('la_child_id',d.child_id);
+    if(d.ok && d.data.success){
       oT.textContent='Login successful! Redirecting...';oE.classList.add('show');
       setTimeout(function(){window.location.href='/'},600);
-    }else{showErr(d.error||'Login failed')}
+    }else{showErr(d.data.error||'Login failed')}
   })
   .catch(function(){btn.classList.remove('ld');btn.disabled=false;showErr('Could not connect to server. Is app.py running?')});
 }
 function showErr(m){var e=document.getElementById('errMsg'),t=document.getElementById('errTxt');t.textContent=m;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
-window.addEventListener('DOMContentLoaded',function(){var s=localStorage.getItem('la_username');if(s){document.getElementById('username').value=s;document.getElementById('password').focus()}var r=localStorage.getItem('la_role');if(r){document.getElementById('role').value=r;updateRoleHints();}});
 </script>
 </body>
 </html>

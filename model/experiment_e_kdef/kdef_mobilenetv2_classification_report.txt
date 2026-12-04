@@ -1,0 +1,22 @@
+Model: kdef_mobilenetv2
+Date: 2026-11-26 19:23:32
+KDEF Held-Out Test Accuracy: 90.15% (n=335)
+FER2013 Cross-Eval Accuracy: 26.96% (n=5212)
+Params: 2,422,468 | Size: 24.9 MB | Latency: {'mean_ms': 51.04, 'p50_ms': 50.82, 'p95_ms': 55.27}
+
+              precision    recall  f1-score   support
+
+       angry     0.8706    0.8810    0.8757        84
+       happy     0.9877    0.9524    0.9697        84
+     neutral     0.8387    0.9286    0.8814        84
+         sad     0.9211    0.8434    0.8805        83
+
+    accuracy                         0.9015       335
+   macro avg     0.9045    0.9013    0.9018       335
+weighted avg     0.9045    0.9015    0.9019       335
+
+Confusion Matrix:
+[[74  1  7  2]
+ [ 2 80  2  0]
+ [ 2  0 78  4]
+ [ 7  0  6 70]]

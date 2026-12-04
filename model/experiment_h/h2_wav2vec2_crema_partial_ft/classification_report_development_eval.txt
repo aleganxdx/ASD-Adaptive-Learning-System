@@ -1,0 +1,21 @@
+Model: d:\projects\ASD-main\model\experiment_h\h2_wav2vec2_crema_partial_ft
+Split: development_eval
+Accuracy: 0.8155
+Macro-F1: 0.8133
+
+              precision    recall  f1-score   support
+
+       angry     0.7462    0.9683    0.8428       252
+       happy     0.9101    0.6825    0.7800       252
+     neutral     0.7552    0.8465    0.7982       215
+         sad     0.9061    0.7689    0.8319       251
+
+    accuracy                         0.8155       970
+   macro avg     0.8294    0.8166    0.8133       970
+weighted avg     0.8321    0.8155    0.8138       970
+
+Confusion Matrix:
+[[244   3   3   2]
+ [ 57 172  13  10]
+ [ 14  11 182   8]
+ [ 12   3  43 193]]

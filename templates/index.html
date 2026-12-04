@@ -3,10 +3,22 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>LearnAdapt — Fun Learning!</title>
-<meta name="description" content="ASD-friendly adaptive learning system with real-time emotion detection and interactive activities"/>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<title>LearnAdapt — Student Workspace</title>
+<meta name="description" content="ASD-friendly adaptive learning system with multimodal support and mastery-constrained adaptation"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/design-system.css"/>
 <link rel="stylesheet" href="/static/css/style.css"/>
+<style>
+:root{--bg:#F8FAFC;--surface:#FFFFFF;--surface2:#F1F5F9;--text:#0F172A;--text-secondary:#64748B;--primary:#4F46E5;--primary-dark:#4338CA;--primary-light:#EEF2FF;--green:#0D9488;--border:#E2E8F0}
+body{font-family:var(--font-sans)!important;background:var(--bg)!important;color:var(--text)!important}
+.student-nav{display:flex;gap:8px;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center}
+.student-nav a,.student-nav button{min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text-secondary);font:600 13px var(--font-sans);text-decoration:none;cursor:pointer}
+.student-nav a:hover,.student-nav button:hover,.student-nav a.active{background:var(--primary-light);color:var(--primary)}
+.opt-btn,.answer-btn{min-height:48px!important;font-size:15px!important}
+.diag-details{margin:16px 24px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
+.diag-details summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--text)}
+.diag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px;font-size:13px}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
@@ -31,6 +43,15 @@
     <a href="/logout" class="btn-logout">Logout</a>
   </div>
 </header>
+<nav class="student-nav" aria-label="Student Navigation">
+  <a href="#leftPanel" class="active">Overview</a>
+  <button type="button" onclick="startSession()">Start Learning</button>
+  <a href="#rightPanel">My Progress</a>
+  <button type="button" onclick="document.getElementById('summaryModal').style.display='flex'">Achievements</button>
+  <a href="#historySection">Session History</a>
+  <button type="button" onclick="alert('Calm Break: Take 60 seconds to breathe and stretch. Your mastery progress is saved.')">Take a Break</button>
+  <a href="#diagnosticPanel">Settings &amp; Diagnostics</a>
+</nav>
 
 <!-- ═══════════════════════════════════════════════════
      MAIN 3-COLUMN GRID
@@ -988,6 +1009,18 @@ function closeSummaryModal() {
     </div>
   </div>
 </div>
+
+<!-- Collapsible Demonstration / Diagnostic Panel (Phase 6) -->
+<details class="diag-details" id="diagnosticPanel">
+  <summary>System Diagnostics (Models, Fusion, Engagement &amp; BKT/Thompson Sampling)</summary>
+  <div class="diag-grid" id="diagGrid">
+    <div><strong>Facial Model:</strong> F2 (48x48 CPU) &mdash; <span id="diagFace">Pending</span></div>
+    <div><strong>Vocal Model:</strong> H3 (16kHz CUDA/CPU) &mdash; <span id="diagVoice">Pending</span></div>
+    <div><strong>Multimodal Fusion:</strong> I4 Confidence-Weighted &mdash; <span id="diagFused">Pending</span></div>
+    <div><strong>Engagement:</strong> Canonical Non-Penalizing (EMA 0.35) &mdash; <span id="diagEng">Unknown</span></div>
+    <div><strong>BKT / Bandit:</strong> Mastery-Constrained TS &mdash; <span id="diagAdapt">Ready</span></div>
+  </div>
+</details>
 
 </body>
 </html>

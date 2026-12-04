@@ -1,0 +1,470 @@
+{
+  "subset_size": 90,
+  "synthetic_perturbation_note": "Signal-level perturbations applied to 90 CREMA-D dev_eval clips",
+  "scenarios": {
+    "clean_baseline": {
+      "elapsed_sec": 39.45,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.8222,
+          "macro_f1": 0.8219,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.8222,
+          "macro_f1": 0.8219,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.8222,
+          "macro_f1": 0.8219,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.8222,
+          "macro_f1": 0.8219,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "face_blur": {
+      "elapsed_sec": 37.07,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.8,
+          "macro_f1": 0.7993,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.8,
+          "macro_f1": 0.7993,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.7889,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.8,
+          "macro_f1": 0.7993,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "face_low_bright": {
+      "elapsed_sec": 34.24,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.8222,
+          "macro_f1": 0.8219,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.8222,
+          "macro_f1": 0.8219,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.8222,
+          "macro_f1": 0.8219,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.8222,
+          "macro_f1": 0.8219,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "face_occlusion": {
+      "elapsed_sec": 13.51,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.8,
+          "macro_f1": 0.8022,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.8,
+          "macro_f1": 0.8022,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.8,
+          "macro_f1": 0.8022,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "face_intermittent": {
+      "elapsed_sec": 24.63,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.8111,
+          "macro_f1": 0.8112,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.8111,
+          "macro_f1": 0.8112,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.8,
+          "macro_f1": 0.7993,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.8111,
+          "macro_f1": 0.8112,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "face_removed": {
+      "elapsed_sec": 2.4,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "voice_noise_10db": {
+      "elapsed_sec": 36.39,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.7444,
+          "macro_f1": 0.7456,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.7556,
+          "macro_f1": 0.7591,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.7444,
+          "macro_f1": 0.7495,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.7444,
+          "macro_f1": 0.7456,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "voice_low_gain": {
+      "elapsed_sec": 37.2,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.7222,
+          "macro_f1": 0.7104,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.7111,
+          "macro_f1": 0.699,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.7222,
+          "macro_f1": 0.7104,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.7222,
+          "macro_f1": 0.7104,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "voice_truncate_0.6s": {
+      "elapsed_sec": 37.01,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.4556,
+          "macro_f1": 0.4459,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.4444,
+          "macro_f1": 0.4373,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.5889,
+          "macro_f1": 0.558,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.4556,
+          "macro_f1": 0.4459,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "voice_silent": {
+      "elapsed_sec": 29.75,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "voice_removed": {
+      "elapsed_sec": 29.64,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "face_stale": {
+      "elapsed_sec": 37.17,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "voice_stale": {
+      "elapsed_sec": 37.68,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "voice_invalid_probs": {
+      "elapsed_sec": 29.73,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.5778,
+          "macro_f1": 0.5292,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "face_exception": {
+      "elapsed_sec": 2.49,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.7889,
+          "macro_f1": 0.791,
+          "coverage": 1.0,
+          "invalid_outputs": 0
+        }
+      }
+    },
+    "both_unavailable": {
+      "elapsed_sec": 0.0,
+      "strategies": {
+        "equal_weight": {
+          "accuracy": 0.0,
+          "macro_f1": 0.0,
+          "coverage": 0.0,
+          "invalid_outputs": 0
+        },
+        "confidence_weighted": {
+          "accuracy": 0.0,
+          "macro_f1": 0.0,
+          "coverage": 0.0,
+          "invalid_outputs": 0
+        },
+        "quality_reliability": {
+          "accuracy": 0.0,
+          "macro_f1": 0.0,
+          "coverage": 0.0,
+          "invalid_outputs": 0
+        },
+        "static_weighted": {
+          "accuracy": 0.0,
+          "macro_f1": 0.0,
+          "coverage": 0.0,
+          "invalid_outputs": 0
+        }
+      }
+    }
+  }
+}

@@ -13,6 +13,13 @@ import random
 import json
 from datetime import datetime
 
+try:
+    from .bandit_policies import choose_arm
+    from .config import BANDIT_EPSILON, BANDIT_POLICY, BANDIT_UCB_C
+except ImportError:  # Supports the project's existing direct-module imports.
+    from bandit_policies import choose_arm
+    from config import BANDIT_EPSILON, BANDIT_POLICY, BANDIT_UCB_C
+
 # Populated by init_question_engine() from app.py
 db = None
 
@@ -209,6 +216,100 @@ def calculate_reward(is_correct, attention, emotion, response_time_ms, estimated
     return max(0.0, min(1.0, reward))
 
 
+def calculate_experimental_reward(is_correct):
+    """Binary academic correctness reward (Phase K8: independent of emotion/gaze/speed)."""
+    return 1.0 if bool(is_correct) else 0.0
+
+
+def select_next_question_experimental(
+    child_id,
+    current_question_id=None,
+    served_question_ids=None,
+    mastery_threshold_easy=0.40,
+    mastery_threshold_medium=0.75,
+    rng=None,
+):
+    """Two-stage mastery-constrained Thompson Sampling (Phase K9).
+
+    Stage 1: Academic eligibility & mastery-based difficulty (no emotion/gaze penalties).
+    Stage 2: Beta-Bernoulli Thompson Sampling among eligible topics.
+    """
+    rng = rng or random
+    topic_stats = {}
+    mastery_map = {}
+    for topic in TOPICS:
+        m = ChildMastery.query.filter_by(child_id=child_id, topic=topic).first()
+        mastery_map[topic] = m.p_know if m else 0.1
+        stats = db.session.query(
+            db.func.count(QuestionAttempt.attempt_id),
+            db.func.sum(QuestionAttempt.reward),
+        ).join(Question, QuestionAttempt.question_id == Question.question_id).filter(
+            QuestionAttempt.child_id == child_id,
+            Question.topic == topic,
+        ).first()
+        topic_stats[topic] = (stats[0] or 0, float(stats[1] or 0.0))
+
+    unmastered = [t for t in TOPICS if mastery_map[t] < 0.85]
+    eligible_topics = unmastered or TOPICS
+    eligible_stats = {t: topic_stats[t] for t in eligible_topics}
+    selected_topic = choose_arm("thompson", eligible_stats, rng=rng)
+
+    p_know = mastery_map[selected_topic]
+    if p_know < mastery_threshold_easy:
+        target_diff = 1
+    elif p_know < mastery_threshold_medium:
+        target_diff = 2
+    else:
+        target_diff = 3
+
+    if served_question_ids is None:
+        served_question_ids = []
+    exclude_set = set(served_question_ids)
+    if current_question_id:
+        exclude_set.add(current_question_id)
+    recent = [
+        a.question_id
+        for a in QuestionAttempt.query.filter_by(child_id=child_id)
+        .order_by(QuestionAttempt.timestamp.desc())
+        .limit(5)
+        .all()
+    ]
+    exclude_set.update(recent)
+    excl = list(exclude_set)
+
+    q_list = Question.query.filter(
+        Question.topic == selected_topic,
+        Question.difficulty == target_diff,
+        ~Question.question_id.in_(excl) if excl else True,
+    ).all()
+    if not q_list:
+        q_list = Question.query.filter(
+            Question.topic == selected_topic,
+            ~Question.question_id.in_(excl) if excl else True,
+        ).all()
+    if not q_list:
+        for alt in eligible_topics:
+            if alt == selected_topic:
+                continue
+            q_list = Question.query.filter(
+                Question.topic == alt,
+                ~Question.question_id.in_(excl) if excl else True,
+            ).all()
+            if q_list:
+                selected_topic = alt
+                break
+    if not q_list:
+        served_question_ids.clear()
+        q_list = Question.query.filter(Question.topic == selected_topic).all()
+    if not q_list:
+        q_list = Question.query.all()
+    if not q_list:
+        return None
+    chosen = rng.choice(q_list)
+    served_question_ids.append(chosen.question_id)
+    return chosen
+
+
 # ── Thompson Sampling Question Selector ────────────────────────────────────────
 
 TOPICS = ["Colours", "Shapes", "Social Recognition"]
@@ -231,15 +332,17 @@ EMOTION_DIFFICULTY_BIAS = {
 }
 
 
-def select_next_question(child_id, emotion="Neutral", attention=50, current_question_id=None, served_question_ids=None):
+def select_next_question(child_id, emotion="Neutral", attention=50, current_question_id=None, served_question_ids=None, policy=None):
     """
-    Use Thompson Sampling + emotion/attention weighting to choose the
-    best next question for a child, avoiding repetition.
+    Use the configured bandit policy + emotion/attention weighting to choose
+    the next question for a child, avoiding repetition. Thompson Sampling is
+    the default; pass ``policy`` or set BANDIT_POLICY to compare alternatives.
     """
     emotion = emotion if emotion in EMOTION_TOPIC_WEIGHTS else "Neutral"
 
-    # Step 1: Thompson Sampling per topic
-    topic_scores = {}
+    # Step 1: collect per-topic reward observations for the chosen policy.
+    topic_stats = {}
+    topic_weights = {}
     mastery_map = {}
     for topic in TOPICS:
         m = ChildMastery.query.filter_by(child_id=child_id, topic=topic).first()
@@ -260,26 +363,24 @@ def select_next_question(child_id, emotion="Neutral", attention=50, current_ques
         total_attempts = stats[0] or 0
         sum_reward = stats[1] or 0.0
 
-        # Update Thompson Sampling: continuous reward pseudo-counts
-        alpha = sum_reward + 1.0
-        beta_val = max(1.0, (total_attempts - sum_reward) + 1.0)
-
-        sample = random.betavariate(alpha, beta_val)
-
-        # Step 2: Emotion weight
+        # Emotion and attention remain contextual suitability multipliers.
         emo_weight = EMOTION_TOPIC_WEIGHTS.get(emotion, {}).get(topic, 1.0)
-
-        # Step 3: Attention weight — low attention favours colours (most visual)
         att_weight = 1.0
         if attention < 40:
             att_weight = 1.5 if topic == "Colours" else 0.7
         elif attention >= 75:
             att_weight = 1.2 if topic in ("Shapes", "Social Recognition") else 0.9
 
-        topic_scores[topic] = sample * emo_weight * att_weight
+        topic_stats[topic] = (total_attempts, float(sum_reward))
+        topic_weights[topic] = emo_weight * att_weight
 
-    # Select topic with highest score
-    selected_topic = max(topic_scores, key=topic_scores.get)
+    selected_topic = choose_arm(
+        policy or BANDIT_POLICY,
+        topic_stats,
+        weights=topic_weights,
+        epsilon=BANDIT_EPSILON,
+        ucb_c=BANDIT_UCB_C,
+    )
 
     # Step 4: Choose difficulty based on mastery
     p_know = mastery_map.get(selected_topic, 0.1)

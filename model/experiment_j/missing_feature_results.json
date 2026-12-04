@@ -1,0 +1,64 @@
+{
+  "emotion_sweep": {
+    "Happy": {
+      "heuristic_score": 86,
+      "heuristic_label": "engaged",
+      "canonical_score": 0.8482,
+      "canonical_level": "Very High"
+    },
+    "Neutral": {
+      "heuristic_score": 73,
+      "heuristic_label": "engaged",
+      "canonical_score": 0.8482,
+      "canonical_level": "Very High"
+    },
+    "Sad": {
+      "heuristic_score": 58,
+      "heuristic_label": "engaged",
+      "canonical_score": 0.8482,
+      "canonical_level": "Very High"
+    },
+    "Angry": {
+      "heuristic_score": 45,
+      "heuristic_label": "disengaged",
+      "canonical_score": 0.8482,
+      "canonical_level": "Very High"
+    }
+  },
+  "gaze_sweep": {
+    "100": {
+      "heuristic_score": 82,
+      "canonical_score": 0.8737
+    },
+    "50": {
+      "heuristic_score": 66,
+      "canonical_score": 0.848
+    },
+    "0": {
+      "heuristic_score": 50,
+      "canonical_score": 0.8223
+    }
+  },
+  "crema_visual_projection": {
+    "Angry": {
+      "count": 252,
+      "mean_visual_heuristic_score": 31.38,
+      "pct_labeled_disengaged_lt50": 97.22
+    },
+    "Happy": {
+      "count": 252,
+      "mean_visual_heuristic_score": 75.48,
+      "pct_labeled_disengaged_lt50": 7.14
+    },
+    "Neutral": {
+      "count": 215,
+      "mean_visual_heuristic_score": 61.95,
+      "pct_labeled_disengaged_lt50": 8.37
+    },
+    "Sad": {
+      "count": 251,
+      "mean_visual_heuristic_score": 48.51,
+      "pct_labeled_disengaged_lt50": 40.24
+    }
+  }
+}

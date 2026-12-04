@@ -1,0 +1,86 @@
+{
+  "K-BKT0_global_rate": {
+    "n_students": 604,
+    "n_boot": 500,
+    "auroc_ci95": [
+      0.5,
+      0.5
+    ],
+    "log_loss_ci95": [
+      0.6242,
+      0.6509
+    ]
+  },
+  "K-BKT1_skill_rate": {
+    "n_students": 604,
+    "n_boot": 500,
+    "auroc_ci95": [
+      0.6126,
+      0.6372
+    ],
+    "log_loss_ci95": [
+      0.6011,
+      0.6333
+    ]
+  },
+  "K-BKT2_student_history": {
+    "n_students": 604,
+    "n_boot": 500,
+    "auroc_ci95": [
+      0.6501,
+      0.6867
+    ],
+    "log_loss_ci95": [
+      0.5759,
+      0.6074
+    ]
+  },
+  "K-BKT3_production_bkt": {
+    "n_students": 604,
+    "n_boot": 500,
+    "auroc_ci95": [
+      0.63,
+      0.6544
+    ],
+    "log_loss_ci95": [
+      0.6395,
+      0.6583
+    ]
+  },
+  "K-BKT4_fitted_global_bkt": {
+    "n_students": 604,
+    "n_boot": 500,
+    "auroc_ci95": [
+      0.6681,
+      0.7005
+    ],
+    "log_loss_ci95": [
+      0.5726,
+      0.5952
+    ]
+  },
+  "K-BKT5_skill_specific_bkt": {
+    "n_students": 604,
+    "n_boot": 500,
+    "auroc_ci95": [
+      0.7044,
+      0.7363
+    ],
+    "log_loss_ci95": [
+      0.5521,
+      0.5755
+    ]
+  },
+  "K-BKT6_pfa_logistic": {
+    "n_students": 604,
+    "n_boot": 500,
+    "auroc_ci95": [
+      0.6923,
+      0.7241
+    ],
+    "log_loss_ci95": [
+      0.5607,
+      0.5814
+    ]
+  }
+}

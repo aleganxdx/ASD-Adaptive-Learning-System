@@ -1,0 +1,11 @@
+{
+  "seed": 20261125,
+  "n_bootstrap": 2000,
+  "manifest": "D:\\projects\\ASD-main\\dataset\\jaffe_eval\\evaluation_manifest.csv",
+  "classes": [
+    "angry",
+    "happy",
+    "neutral",
+    "sad"
+  ]
+}

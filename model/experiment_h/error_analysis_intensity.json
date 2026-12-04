@@ -1,0 +1,68 @@
+{
+  "baseline_superb": {
+    "HI": {
+      "correct": 25,
+      "total": 54,
+      "acc": 0.463
+    },
+    "LO": {
+      "correct": 23,
+      "total": 54,
+      "acc": 0.4259
+    },
+    "MD": {
+      "correct": 29,
+      "total": 54,
+      "acc": 0.537
+    },
+    "XX": {
+      "correct": 346,
+      "total": 808,
+      "acc": 0.4282
+    }
+  },
+  "h2_wav2vec2_crema_partial_ft": {
+    "HI": {
+      "correct": 37,
+      "total": 54,
+      "acc": 0.6852
+    },
+    "LO": {
+      "correct": 46,
+      "total": 54,
+      "acc": 0.8519
+    },
+    "MD": {
+      "correct": 46,
+      "total": 54,
+      "acc": 0.8519
+    },
+    "XX": {
+      "correct": 662,
+      "total": 808,
+      "acc": 0.8193
+    }
+  },
+  "h3_wav2vec2_joint_crema_ravdess": {
+    "HI": {
+      "correct": 37,
+      "total": 54,
+      "acc": 0.6852
+    },
+    "LO": {
+      "correct": 44,
+      "total": 54,
+      "acc": 0.8148
+    },
+    "MD": {
+      "correct": 45,
+      "total": 54,
+      "acc": 0.8333
+    },
+    "XX": {
+      "correct": 646,
+      "total": 808,
+      "acc": 0.7995
+    }
+  }
+}

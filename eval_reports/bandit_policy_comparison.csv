@@ -1,0 +1,4 @@
+policy,rounds_per_run,repetitions,mean_reward_per_round,mean_cumulative_regret_per_run,optimal_arm_rate
+thompson,500,100,0.69592,12.00060000000001,0.88964
+epsilon-greedy,500,100,0.67228,23.346000000000025,0.79834
+ucb,500,100,0.65354,31.94459999999995,0.72862

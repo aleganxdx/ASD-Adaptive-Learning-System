@@ -1,0 +1,19 @@
+E1: kdef_residual_cnn_ft — JAFFE G3-A (n=122, 10 subjects)
+Acc=63.93% | BalAcc=63.66% | Macro-F1=0.6077
+
+              precision    recall  f1-score   support
+
+       angry     0.6250    0.1667    0.2632        30
+       happy     0.9643    0.8710    0.9153        31
+     neutral     0.5111    0.7667    0.6133        30
+         sad     0.5610    0.7419    0.6389        31
+
+    accuracy                         0.6393       122
+   macro avg     0.6653    0.6366    0.6077       122
+weighted avg     0.6669    0.6393    0.6104       122
+
+CM:
+[[ 5  0 16  9]
+ [ 0 27  2  2]
+ [ 0  0 23  7]
+ [ 3  1  4 23]]

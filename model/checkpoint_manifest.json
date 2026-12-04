@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "checkpoints": {
+    "facial_f2": {
+      "model_id": "f2_joint_fer_kdef_75_25",
+      "path": "model/experiment_f/joint_fer_kdef_75_25/best_model.h5",
+      "sha256": "5f332d5a9233af6b926a71a8a1e68d72acd218519ba63746f990d3cca183a782",
+      "architecture": "Residual CNN with L2 regularisation (48x48x1 grayscale, 913,188 params)",
+      "classes": ["Angry", "Happy", "Neutral", "Sad"],
+      "dataset_provenance": "FER2013 + KDEF (75:25)",
+      "license": "Project-trained weights; FER2013/KDEF research terms apply",
+      "status": "promoted_default"
+    },
+    "voice_h3": {
+      "model_id": "h3_wav2vec2_joint_crema_ravdess",
+      "path": "model/experiment_h/h3_wav2vec2_joint_crema_ravdess/model.safetensors",
+      "sha256": "15aaf9c0c9de63c9726e9baa6274d6b817bf1d4cb0ebfc1c6f3c56adae0bc896",
+      "architecture": "Wav2Vec2ForSequenceClassification (16kHz mono, 94,569,617 params, 361.05 MB)",
+      "classes": ["Angry", "Happy", "Neutral", "Sad"],
+      "dataset_provenance": "superb/wav2vec2-base-superb-er fine-tuned on CREMA-D + RAVDESS",
+      "license": "Base superb/wav2vec2-base-superb-er; CREMA-D ODbL 1.0 + RAVDESS CC-BY-NC-SA 4.0",
+      "status": "promoted_default"
+    },
+    "facial_legacy_rollback": {
+      "model_id": "legacy_emotion_model",
+      "path": "model/emotion_model.h5",
+      "sha256": "56660ce57f1bac0efbf761430ac5d52973525780d6816c69b814fefde303baa9",
+      "architecture": "Original production CNN (48x48x1 grayscale)",
+      "classes": ["Angry", "Happy", "Neutral", "Sad"],
+      "status": "preserved_rollback"
+    }
+  }
+}

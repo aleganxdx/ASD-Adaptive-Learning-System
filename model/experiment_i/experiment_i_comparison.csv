@@ -1,0 +1,8 @@
+strategy,complete_acc,complete_macro_f1,complete_balanced_acc,ece,brier,e2e_acc,coverage,fusion_latency_ms
+I1_facial_only_f2,0.5175,0.501,0.5306,0.128,0.647,0.5175,1.0,0.0067
+I2_voice_only_h3,0.7959,0.7923,0.7989,0.0977,0.3177,0.7959,1.0,0.0081
+I3_fusion_equal_weight,0.8216,0.8194,0.8265,0.1773,0.323,0.8216,1.0,0.0083
+I4_fusion_confidence_weighted,0.8227,0.8206,0.8275,0.1208,0.2917,0.8227,1.0,0.0094
+I5_fusion_quality_reliability,0.8082,0.8053,0.8136,0.1031,0.2905,0.8082,1.0,0.0093
+I6_fusion_validation_optimised,0.8216,0.8194,0.8265,0.1773,0.323,0.8216,1.0,0.0088
+existing_production_fusion,0.8103,0.8079,0.8148,,,,1.0,0.0

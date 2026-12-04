@@ -9,11 +9,21 @@ All camera/pipeline logic lives in camera.py.
 from flask import Flask, render_template, jsonify, session, redirect, url_for, request
 import threading
 import os
+import time
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 
 # Import emotion and content mappings for full state reset
-from config import EMOTION_EMOJI, CONTENT_MAP
+from config import EMOTION_EMOJI, CONTENT_MAP, ENGAGEMENT_EMA_ALPHA, get_active_production_config
+from multimodal import (
+    EngagementTemporalSmoother,
+    canonical_unavailable,
+    engagement_score,
+    estimate_engagement_canonical,
+    fuse_canonical_emotions,
+    fuse_emotion,
+    response_time_score,
+)
 
 # ── Config — single source of truth for all constants ─────────────────────────
 from config import SECRET_KEY
@@ -21,8 +31,11 @@ from config import SECRET_KEY
 # ── Question Engine ───────────────────────────────────────────────────────────
 from question_engine import (
     init_question_engine, seed_questions,
-    select_next_question, update_bkt, calculate_reward,
+    select_next_question, select_next_question_experimental,
+    update_bkt, calculate_reward, calculate_experimental_reward,
 )
+
+_engagement_smoother = EngagementTemporalSmoother(method="ema", alpha=ENGAGEMENT_EMA_ALPHA, window_size=5)
 
 # ── Camera / ML pipeline (imported from new modules) ─────────────────────────
 from camera import (
@@ -35,10 +48,12 @@ app = Flask(__name__, template_folder="../templates", static_folder="../static")
 
 # ── Auth / DB config ──────────────────────────────────────────────────────────
 app.config["SECRET_KEY"]                  = SECRET_KEY
+app.config["MAX_CONTENT_LENGTH"]          = 16 * 1024 * 1024
 app.config["SQLALCHEMY_DATABASE_URI"]     = "sqlite:///" + os.path.join(
     os.path.abspath(os.path.dirname(__file__)), "..", "users.db"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+print("[INFO] Active Production Config:", get_active_production_config())
 
 db     = SQLAlchemy(app)
 bcrypt = Bcrypt(app)
@@ -106,6 +121,14 @@ def start_camera():
             "voice_confidence": 0.0,
             "fused_emotion": "Neutral",
             "fused_emoji": "😐",
+            "gaze_score": None,
+            "gaze_confidence": 0.0,
+            "engagement_features": [],
+            "task_accuracy": None,
+            "response_time_score": None,
+            "interaction_score": None,
+            "voice_observed_at": None,
+            "interaction_observed_at": None,
             "attention": 0,
             "engagement": "disengaged",
             "content": CONTENT_MAP["Neutral"],
@@ -201,6 +224,12 @@ def get_state_route():
             "voice_confidence": round(state["voice_confidence"]),
             "fused_emotion":   state["fused_emotion"],
             "fused_emoji":     state["fused_emoji"],
+            "gaze_score":      state.get("gaze_score"),
+            "gaze_confidence": round(state.get("gaze_confidence", 0.0), 3),
+            "engagement_features": state.get("engagement_features", []),
+            "task_accuracy": state.get("task_accuracy"),
+            "response_time_score": state.get("response_time_score"),
+            "interaction_score": state.get("interaction_score"),
             "attention":       state["attention"],
             "engagement":      state["engagement"],
             "content":         state["content"],
@@ -223,9 +252,12 @@ def get_state_route():
 @login_required
 def handle_voice_emotion():
     import tempfile
-    from voice_engine import predict_voice_emotion
+    from voice_engine import predict_voice_emotion, predict_voice_emotion_canonical
     from auth import EmotionLog
-    from config import EMOTION_EMOJI
+    from config import (
+        EMOTION_EMOJI, ENABLE_EXPERIMENTAL_FUSION, FUSION_MODE,
+    )
+    from multimodal import canonical_unavailable, fuse_canonical_emotions
 
     if "audio" not in request.files:
         return jsonify({"success": False, "error": "No audio file provided"}), 400
@@ -250,31 +282,76 @@ def handle_voice_emotion():
         with _lock:
             face_emo = state.get("emotion", "Neutral")
             face_conf = state.get("confidence", 0.0) / 100.0
-            
-        pred = predict_voice_emotion(temp_path, face_emotion=face_emo)
-        voice_emo = pred["emotion"]
-        voice_conf = pred["confidence"]
-        is_fallback = pred.get("fallback", False)
-        
-        f_emo = face_emo.capitalize() if face_emo else "Neutral"
-        v_emo = voice_emo.capitalize() if voice_emo else "Neutral"
-        
-        if f_emo == v_emo:
-            fused_emo = f_emo
-        elif f_emo == "Neutral":
-            fused_emo = v_emo
-        elif v_emo == "Neutral":
-            fused_emo = f_emo
+            face_detected = bool(state.get("face_detected", False))
+
+        if ENABLE_EXPERIMENTAL_FUSION:
+            v_canon = predict_voice_emotion_canonical(temp_path)
+            is_fallback = bool(v_canon.get("is_fallback", False))
+            voice_emo = (v_canon.get("predicted_emotion") or "Unavailable").lower()
+            voice_conf = float(v_canon.get("confidence", 0.0)) if v_canon.get("available") else 0.0
+            if face_detected and face_emo in ("Angry", "Happy", "Neutral", "Sad") and face_conf > 0:
+                f_canon = {
+                    "probabilities": {
+                        e: (face_conf if e == face_emo else (1.0 - face_conf) / 3.0)
+                        for e in ("Angry", "Happy", "Neutral", "Sad")
+                    },
+                    "predicted_emotion": face_emo,
+                    "confidence": face_conf,
+                    "available": True,
+                    "signal_quality": 0.85,
+                    "timestamp": time.time(),
+                    "model_id": "facial_state",
+                    "is_fallback": False,
+                }
+            else:
+                f_canon = canonical_unavailable("facial_state", "no_face_detected")
+            fused_canon = fuse_canonical_emotions(f_canon, v_canon, strategy=FUSION_MODE)
+            f_emo = face_emo.capitalize() if face_detected and face_emo else "Unavailable"
+            v_emo = v_canon["predicted_emotion"] if v_canon.get("available") else "Unavailable"
+            fused_emo = fused_canon["predicted_emotion"] if fused_canon.get("available") else "Unavailable"
+            fused_emoji = EMOTION_EMOJI.get(fused_emo, "❓") if fused_emo != "Unavailable" else "❓"
+            sess_key = str(session.get("child_id") or session.get("user_id") or "default")
+            with _lock:
+                sess_map = state.setdefault("_session_states", {})
+                sess_map[sess_key] = {
+                    "voice_canonical": v_canon,
+                    "fused_canonical": fused_canon,
+                    "updated_at": time.time(),
+                }
         else:
-            fused_emo = f_emo if face_conf >= voice_conf else v_emo
-            
-        fused_emoji = EMOTION_EMOJI.get(fused_emo, "😐")
+            pred = predict_voice_emotion(temp_path, face_emotion=face_emo)
+            voice_emo = pred["emotion"]
+            voice_conf = pred["confidence"]
+            is_fallback = pred.get("fallback", False)
+
+            f_emo = face_emo.capitalize() if face_emo else "Neutral"
+            v_emo = voice_emo.capitalize() if voice_emo else "Neutral"
+
+            fused_emo = fuse_emotion(
+                f_emo, face_conf, v_emo, 0.0 if is_fallback else voice_conf
+            )
+            fused_emoji = EMOTION_EMOJI.get(fused_emo, "😐")
         
         with _lock:
             state["voice_emotion"] = v_emo
-            state["voice_confidence"] = voice_conf * 100.0
+            state["voice_confidence"] = 0.0 if is_fallback else voice_conf * 100.0
+            state["voice_observed_at"] = time.time()
             state["fused_emotion"] = fused_emo
             state["fused_emoji"] = fused_emoji
+            score, features = engagement_score(
+                face_emotion=f_emo, face_confidence=face_conf,
+                voice_emotion=v_emo,
+                voice_confidence=0.0 if is_fallback else voice_conf,
+                gaze_score=state.get("gaze_score"),
+                gaze_confidence=state.get("gaze_confidence", 0.0),
+                task_accuracy=state.get("task_accuracy"),
+                response_time_score=state.get("response_time_score"),
+                interaction_score=state.get("interaction_score"),
+            )
+            if score is not None:
+                state["attention"] = score
+                state["engagement"] = "engaged" if score >= 50 else "disengaged"
+                state["engagement_features"] = features
             
         child_id = session.get("child_id")
         if child_id:
@@ -301,6 +378,9 @@ def handle_voice_emotion():
             "face_confidence": round(face_conf * 100, 1),
             "fused_emotion": fused_emo,
             "fused_emoji": fused_emoji,
+            "engagement_features": state.get("engagement_features", []),
+            "attention": state.get("attention", 0),
+            "engagement": state.get("engagement", "disengaged"),
             "fallback": is_fallback
         })
     except Exception as e:
@@ -960,11 +1040,18 @@ def get_next_question():
         emotion = state.get("fused_emotion", "Neutral")
         attention = state.get("attention", 50)
 
+    from config import ADAPTIVE_POLICY_MODE, ENABLE_EXPERIMENTAL_ADAPTATION
+
     print(f"[DEBUG] Requesting next question. Exclude current_question_id: {current_question_id}")
-    question = select_next_question(
-        child_id, emotion=emotion, attention=attention, 
-        current_question_id=current_question_id, served_question_ids=served_ids
-    )
+    if ENABLE_EXPERIMENTAL_ADAPTATION and ADAPTIVE_POLICY_MODE == "mastery_constrained_thompson":
+        question = select_next_question_experimental(
+            child_id, current_question_id=current_question_id, served_question_ids=served_ids
+        )
+    else:
+        question = select_next_question(
+            child_id, emotion=emotion, attention=attention,
+            current_question_id=current_question_id, served_question_ids=served_ids
+        )
 
     if question:
         if question.question_id not in served_ids:
@@ -1035,10 +1122,18 @@ def submit_question_answer():
         emotion = state.get("fused_emotion", "Neutral")
         attention = state.get("attention", 50)
 
-    reward = calculate_reward(
-        is_correct, attention, emotion,
-        response_time_ms, question.estimated_time
+    from config import (
+        BANDIT_REWARD_MODE, ENABLE_EXPERIMENTAL_ADAPTATION,
+        ENABLE_EXPERIMENTAL_ENGAGEMENT, ENGAGEMENT_EMA_ALPHA, ENGAGEMENT_MODE,
     )
+
+    if ENABLE_EXPERIMENTAL_ADAPTATION and BANDIT_REWARD_MODE == "binary_correctness":
+        reward = calculate_experimental_reward(is_correct)
+    else:
+        reward = calculate_reward(
+            is_correct, attention, emotion,
+            response_time_ms, question.estimated_time
+        )
 
     # Log attempt
     attempt = QuestionAttempt(
@@ -1052,6 +1147,62 @@ def submit_question_answer():
     db.session.add(attempt)
     db.session.commit()
     print(f"[DEBUG] Attempt stored in database.")
+
+    # Update rolling task and interaction signals used by multimodal fusion.
+    recent_attempts = QuestionAttempt.query.filter_by(child_id=child_id).order_by(
+        QuestionAttempt.timestamp.desc()
+    ).limit(10).all()
+    accuracy = (sum(bool(item.is_correct) for item in recent_attempts)
+                / len(recent_attempts) * 100) if recent_attempts else None
+    pace_score = response_time_score(response_time_ms, question.estimated_time)
+    with _lock:
+        state["task_accuracy"] = accuracy
+        state["response_time_score"] = pace_score
+        state["interaction_score"] = 100  # learner submitted an answer event
+        state["interaction_observed_at"] = time.time()
+        if ENABLE_EXPERIMENTAL_ENGAGEMENT and ENGAGEMENT_MODE == "canonical_non_penalizing":
+            eng_res = estimate_engagement_canonical(
+                face_available=bool(state.get("face_detected", False)),
+                face_emotion=state.get("emotion"),
+                face_confidence=state.get("confidence", 0.0) / 100.0,
+                voice_available=state.get("voice_observed_at") is not None,
+                voice_emotion=state.get("voice_emotion"),
+                voice_confidence=state.get("voice_confidence", 0.0) / 100.0,
+                gaze_score=state.get("gaze_score"),
+                gaze_confidence=state.get("gaze_confidence", 0.0),
+                task_accuracy=accuracy,
+                response_time_score_val=pace_score,
+                interaction_score=100,
+                interaction_timestamp=time.time(),
+            )
+            if eng_res["available"] and eng_res["engagement_score"] is not None:
+                smoothed = _engagement_smoother.update(eng_res["engagement_score"], session_id=str(child_id))
+                pct = round((smoothed if smoothed is not None else eng_res["engagement_score"]) * 100)
+                state["attention"] = pct
+                state["engagement"] = "engaged" if pct >= 50 else "disengaged"
+                state["engagement_features"] = eng_res["observed_signals"]
+                state["engagement_level"] = eng_res["engagement_level"]
+                state["evidence_coverage"] = eng_res["evidence_coverage"]
+            else:
+                state["engagement"] = "Unknown"
+                state["engagement_level"] = "Unknown"
+                state["evidence_coverage"] = eng_res["evidence_coverage"]
+        else:
+            current_score, features = engagement_score(
+                face_emotion=state.get("emotion"),
+                face_confidence=state.get("confidence", 0.0) / 100.0,
+                voice_emotion=state.get("voice_emotion"),
+                voice_confidence=state.get("voice_confidence", 0.0) / 100.0,
+                gaze_score=state.get("gaze_score"),
+                gaze_confidence=state.get("gaze_confidence", 0.0),
+                task_accuracy=accuracy,
+                response_time_score=pace_score,
+                interaction_score=100,
+            )
+            if current_score is not None:
+                state["attention"] = current_score
+                state["engagement"] = "engaged" if current_score >= 50 else "disengaged"
+                state["engagement_features"] = features
 
     # Update BKT
     mastery_record = update_bkt(child_id, question.topic, is_correct)
@@ -1255,6 +1406,295 @@ def seed_mock_sessions_and_attempts(_db):
 
     _db.session.commit()
     print("[INFO] Mock sessions and attempts seeded successfully.")
+
+
+# ── Enhanced Dashboard Analytics, Teacher Notes, Question Bank & Reports ──────
+
+def _csv_safe(val):
+    s = "" if val is None else str(val)
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
+
+
+def _parse_date_cutoff(range_str):
+    from datetime import datetime, timedelta
+    r = (range_str or "all").strip().lower()
+    now = datetime.utcnow()
+    if r == "daily":
+        return now - timedelta(days=1)
+    if r == "weekly":
+        return now - timedelta(days=7)
+    if r == "monthly":
+        return now - timedelta(days=30)
+    return None
+
+
+def _build_child_analytics(child_id, range_str="all"):
+    from auth import LearningSession
+    from question_engine import Question, QuestionAttempt, ChildMastery
+
+    cutoff = _parse_date_cutoff(range_str)
+    s_q = LearningSession.query.filter_by(child_id=child_id)
+    a_q = db.session.query(QuestionAttempt, Question).join(
+        Question, QuestionAttempt.question_id == Question.question_id
+    ).filter(QuestionAttempt.child_id == child_id)
+    if cutoff is not None:
+        s_q = s_q.filter(LearningSession.session_date >= cutoff)
+        a_q = a_q.filter(QuestionAttempt.timestamp >= cutoff)
+
+    sessions = s_q.order_by(LearningSession.session_date.asc()).all()
+    attempts_with_q = a_q.order_by(QuestionAttempt.timestamp.asc()).all()
+
+    total_q = len(attempts_with_q)
+    correct_q = sum(1 for a, _ in attempts_with_q if a.is_correct)
+    accuracy = round((correct_q / total_q) * 100, 1) if total_q > 0 else None
+    total_duration_sec = sum(int(s.duration or 0) for s in sessions)
+
+    diff_counts = {"Easy": 0, "Medium": 0, "Hard": 0}
+    for _, q in attempts_with_q:
+        lbl = {1: "Easy", 2: "Medium", 3: "Hard"}.get(q.difficulty, "Easy")
+        diff_counts[lbl] += 1
+
+    mastery_rows = ChildMastery.query.filter_by(child_id=child_id).all()
+    topic_mastery = {m.topic: round(m.p_know * 100) for m in mastery_rows}
+
+    observations = []
+    if len(sessions) > 0:
+        observations.append(f"Completed {len(sessions)} learning session(s) in the selected period.")
+    if total_q > 0 and accuracy is not None:
+        observations.append(f"Answered {correct_q} of {total_q} questions correctly ({accuracy}%).")
+    if topic_mastery:
+        lowest_t = min(topic_mastery, key=topic_mastery.get)
+        observations.append(f"{lowest_t} currently has the lowest estimated mastery ({topic_mastery[lowest_t]}%).")
+
+    attn_vals = [s.average_attention for s in sessions if s.average_attention is not None and s.average_attention > 0]
+    engagement_summary = {
+        "available": len(attn_vals) > 0,
+        "mean_estimated_participation": round(sum(attn_vals) / len(attn_vals), 1) if attn_vals else None,
+        "label": "Estimated participation indicators (unvalidated engineering metric)" if attn_vals else "Insufficient observation data",
+    }
+
+    return {
+        "child_id": child_id,
+        "range": range_str,
+        "session_count": len(sessions),
+        "total_duration_sec": total_duration_sec,
+        "questions_answered": total_q,
+        "correct_answers": correct_q,
+        "accuracy": accuracy,
+        "difficulty_counts": diff_counts,
+        "topic_mastery": topic_mastery,
+        "sessions": [s.to_dict() for s in sessions],
+        "engagement_summary": engagement_summary,
+        "observations": observations,
+    }
+
+
+@app.route("/api/parent/analytics/<child_id>", methods=["GET"])
+@login_required
+def get_parent_analytics_filtered(child_id):
+    from auth import User, ParentChildMap
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "parent":
+        return jsonify({"error": "Unauthorized"}), 403
+    child_id = child_id.strip().upper()
+    if not ParentChildMap.query.filter_by(parent_user_id=user.id, child_id=child_id).first():
+        return jsonify({"error": "Unauthorized or child not linked to you."}), 403
+    range_str = request.args.get("range", "all")
+    return jsonify(_build_child_analytics(child_id, range_str)), 200
+
+
+@app.route("/api/parent/report/<child_id>/csv", methods=["GET"])
+@app.route("/api/teacher/report/<child_id>/csv", methods=["GET"])
+@login_required
+def export_child_report_csv(child_id):
+    import csv
+    import io
+    from flask import Response
+    from auth import User, ParentChildMap, TeacherChildMap
+
+    user = db.session.get(User, session.get("user_id"))
+    child_id = child_id.strip().upper()
+    if not user:
+        return jsonify({"error": "Unauthorized"}), 403
+    if user.role == "parent":
+        if not ParentChildMap.query.filter_by(parent_user_id=user.id, child_id=child_id).first():
+            return jsonify({"error": "Unauthorized"}), 403
+    elif user.role == "teacher":
+        if not TeacherChildMap.query.filter_by(teacher_user_id=user.id, child_id=child_id).first():
+            return jsonify({"error": "Unauthorized"}), 403
+    else:
+        return jsonify({"error": "Unauthorized"}), 403
+
+    range_str = request.args.get("range", "all")
+    data = _build_child_analytics(child_id, range_str)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["child_id", "range", "session_date", "duration_sec", "questions_answered", "correct_answers", "accuracy_pct", "overall_mastery_pct"])
+    for s in data["sessions"]:
+        w.writerow([
+            _csv_safe(child_id),
+            _csv_safe(range_str),
+            _csv_safe(s.get("session_date")),
+            s.get("duration", 0),
+            s.get("questions_answered", 0),
+            s.get("correct_answers", 0),
+            s.get("accuracy", 0),
+            s.get("overall_mastery", 0),
+        ])
+    return Response(
+        buf.getvalue(),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename=learnadapt_{child_id}_{range_str}.csv"},
+    )
+
+
+@app.route("/api/teacher/notes/<child_id>", methods=["GET", "POST"])
+@login_required
+def handle_teacher_notes(child_id):
+    from auth import User, TeacherChildMap, TeacherNote
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return jsonify({"error": "Unauthorized"}), 403
+    child_id = child_id.strip().upper()
+    if not TeacherChildMap.query.filter_by(teacher_user_id=user.id, child_id=child_id).first():
+        return jsonify({"error": "Unauthorized or child not assigned to you."}), 403
+
+    if request.method == "GET":
+        notes = TeacherNote.query.filter_by(teacher_user_id=user.id, child_id=child_id).order_by(TeacherNote.created_at.desc()).all()
+        return jsonify([n.to_dict() for n in notes]), 200
+
+    body = request.get_json(silent=True) or {}
+    text = (body.get("note_text") or "").strip()
+    if not text:
+        return jsonify({"error": "note_text is required"}), 400
+    note = TeacherNote(teacher_user_id=user.id, child_id=child_id, note_text=text)
+    db.session.add(note)
+    db.session.commit()
+    return jsonify(note.to_dict()), 201
+
+
+@app.route("/api/teacher/notes/<child_id>/<int:note_id>", methods=["PUT", "DELETE"])
+@login_required
+def modify_teacher_note(child_id, note_id):
+    from auth import User, TeacherNote
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return jsonify({"error": "Unauthorized"}), 403
+    note = TeacherNote.query.filter_by(id=note_id, teacher_user_id=user.id, child_id=child_id.strip().upper()).first()
+    if not note:
+        return jsonify({"error": "Note not found or unauthorized"}), 404
+    if request.method == "DELETE":
+        db.session.delete(note)
+        db.session.commit()
+        return jsonify({"success": True}), 200
+    body = request.get_json(silent=True) or {}
+    text = (body.get("note_text") or "").strip()
+    if not text:
+        return jsonify({"error": "note_text is required"}), 400
+    note.note_text = text
+    db.session.commit()
+    return jsonify(note.to_dict()), 200
+
+
+@app.route("/api/teacher/topic-analytics", methods=["GET"])
+@login_required
+def get_teacher_topic_analytics():
+    from auth import User, ChildProfile, TeacherChildMap
+    from question_engine import Question, QuestionAttempt, ChildMastery, TOPICS
+
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return jsonify({"error": "Unauthorized"}), 403
+    assigned = db.session.query(ChildProfile).join(
+        TeacherChildMap, ChildProfile.child_id == TeacherChildMap.child_id
+    ).filter(TeacherChildMap.teacher_user_id == user.id).all()
+    child_ids = [c.child_id for c in assigned]
+    if not child_ids:
+        return jsonify({"topics": TOPICS, "heatmap": [], "topic_accuracy": {}, "missed_questions": []}), 200
+
+    heatmap = []
+    for c in assigned:
+        m_map = {m.topic: round(m.p_know * 100) for m in ChildMastery.query.filter_by(child_id=c.child_id).all()}
+        heatmap.append({"child_id": c.child_id, "child_name": c.child_name, "mastery": {t: m_map.get(t) for t in TOPICS}})
+
+    topic_accuracy = {}
+    for t in TOPICS:
+        tot = db.session.query(QuestionAttempt).join(Question, QuestionAttempt.question_id == Question.question_id).filter(
+            QuestionAttempt.child_id.in_(child_ids), Question.topic == t
+        ).count()
+        ok = db.session.query(QuestionAttempt).join(Question, QuestionAttempt.question_id == Question.question_id).filter(
+            QuestionAttempt.child_id.in_(child_ids), Question.topic == t, QuestionAttempt.is_correct == True
+        ).count()
+        topic_accuracy[t] = round((ok / tot) * 100, 1) if tot > 0 else None
+
+    missed_rows = db.session.query(
+        Question.question_id, Question.topic, Question.question_text, db.func.count(QuestionAttempt.attempt_id)
+    ).join(QuestionAttempt, Question.question_id == QuestionAttempt.question_id).filter(
+        QuestionAttempt.child_id.in_(child_ids), QuestionAttempt.is_correct == False
+    ).group_by(Question.question_id, Question.topic, Question.question_text).order_by(
+        db.func.count(QuestionAttempt.attempt_id).desc()
+    ).limit(5).all()
+
+    return jsonify({
+        "topics": TOPICS,
+        "heatmap": heatmap,
+        "topic_accuracy": topic_accuracy,
+        "missed_questions": [
+            {"question_id": r[0], "topic": r[1], "question_text": r[2], "miss_count": r[3]}
+            for r in missed_rows
+        ],
+    }), 200
+
+
+@app.route("/api/teacher/questions", methods=["GET", "POST"])
+@login_required
+def manage_teacher_questions():
+    import json as _json
+    import uuid
+    from auth import User
+    from question_engine import Question, TOPICS
+
+    user = db.session.get(User, session.get("user_id"))
+    if not user or user.role != "teacher":
+        return jsonify({"error": "Unauthorized"}), 403
+
+    if request.method == "GET":
+        topic_f = (request.args.get("topic") or "").strip()
+        q_str = (request.args.get("q") or "").strip().lower()
+        query = Question.query
+        if topic_f in TOPICS:
+            query = query.filter(Question.topic == topic_f)
+        items = [q.to_dict() for q in query.order_by(Question.topic, Question.difficulty).all()]
+        if q_str:
+            items = [it for it in items if q_str in it["question_text"].lower() or q_str in it["question_id"].lower()]
+        return jsonify(items), 200
+
+    body = request.get_json(silent=True) or {}
+    topic = body.get("topic")
+    difficulty = int(body.get("difficulty", 1))
+    q_text = (body.get("question_text") or "").strip()
+    options = body.get("options") or []
+    correct_ans = (body.get("correct_answer") or "").strip()
+    if topic not in TOPICS or difficulty not in (1, 2, 3) or not q_text or not isinstance(options, list) or len(options) < 2 or correct_ans not in options:
+        return jsonify({"error": "Invalid question payload"}), 400
+    qid = f"custom_{uuid.uuid4().hex[:8]}"
+    new_q = Question(
+        question_id=qid,
+        topic=topic,
+        difficulty=difficulty,
+        question_type="teacher_custom",
+        question_text=q_text,
+        options=_json.dumps(options),
+        correct_answer=correct_ans,
+        sensory_load=body.get("sensory_load", "low"),
+        estimated_time=int(body.get("estimated_time", 12)),
+        emoji=body.get("emoji", "📘"),
+    )
+    db.session.add(new_q)
+    db.session.commit()
+    return jsonify(new_q.to_dict()), 201
 
 
 if __name__ == "__main__":

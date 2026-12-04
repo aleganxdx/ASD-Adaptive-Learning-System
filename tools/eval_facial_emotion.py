@@ -115,7 +115,7 @@ def run_facial_evaluation(dataset_dir):
     print("[INFO] Loading production emotion model via emotion_engine.py ...")
     import cv2
     from emotion_engine import preprocess_face, predict_fast
-    from config import EMOTIONS
+    from config import EMOTIONS, MODEL_PATH
 
     # Run inference
     y_true = []
@@ -178,7 +178,7 @@ def run_facial_evaluation(dataset_dir):
         f.write("Facial Emotion Classification Report\n")
         f.write("=" * 50 + "\n")
         f.write(f"Evaluation Date:    {eval_date}\n")
-        f.write(f"Model Path:         {os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'model', 'emotion_model.h5'))}\n")
+        f.write(f"Model Path:         {os.path.abspath(MODEL_PATH)}\n")
         f.write(f"Class Mapping:      {dict(enumerate(EMOTIONS))}\n")
         f.write(f"Total Samples:      {len(y_true)}\n")
         f.write(f"Overall Accuracy:   {acc*100:.2f}%\n")

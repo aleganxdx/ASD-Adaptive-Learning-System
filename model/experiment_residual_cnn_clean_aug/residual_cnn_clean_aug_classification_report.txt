@@ -1,0 +1,21 @@
+Model: residual_cnn_clean_aug
+Date: 2026-11-26 04:15:55
+Test Accuracy: 72.76%
+Test Samples: 5212
+
+              precision    recall  f1-score   support
+
+       angry     0.6815    0.6722    0.6768       958
+       happy     0.9256    0.8348    0.8779      1774
+     neutral     0.6157    0.7186    0.6632      1233
+         sad     0.6360    0.6263    0.6311      1247
+
+    accuracy                         0.7276      5212
+   macro avg     0.7147    0.7130    0.7123      5212
+weighted avg     0.7381    0.7276    0.7311      5212
+
+Confusion Matrix:
+[[ 644   24  132  158]
+ [  88 1481  139   66]
+ [  69   55  886  223]
+ [ 144   40  282  781]]

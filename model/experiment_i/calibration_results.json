@@ -1,0 +1,86 @@
+{
+  "I1_facial_only_f2": {
+    "uncalibrated": {
+      "ece": 0.128,
+      "brier": 0.647,
+      "nll": 1.187,
+      "accuracy": 0.5175
+    },
+    "calibrated": {
+      "ece": 0.1393,
+      "brier": 0.6516,
+      "nll": 1.2002,
+      "accuracy": 0.5175
+    }
+  },
+  "I2_voice_only_h3": {
+    "uncalibrated": {
+      "ece": 0.0977,
+      "brier": 0.3177,
+      "nll": 0.6429,
+      "accuracy": 0.7959
+    },
+    "calibrated": {
+      "ece": 0.0181,
+      "brier": 0.2958,
+      "nll": 0.5307,
+      "accuracy": 0.7959
+    }
+  },
+  "I3_fusion_equal_weight": {
+    "uncalibrated": {
+      "ece": 0.1773,
+      "brier": 0.323,
+      "nll": 0.588,
+      "accuracy": 0.8216
+    },
+    "calibrated": {
+      "ece": 0.2142,
+      "brier": 0.3397,
+      "nll": 0.6215,
+      "accuracy": 0.8216
+    }
+  },
+  "I4_fusion_confidence_weighted": {
+    "uncalibrated": {
+      "ece": 0.1208,
+      "brier": 0.2917,
+      "nll": 0.537,
+      "accuracy": 0.8227
+    },
+    "calibrated": {
+      "ece": 0.1644,
+      "brier": 0.3089,
+      "nll": 0.5743,
+      "accuracy": 0.8165
+    }
+  },
+  "I5_fusion_quality_reliability": {
+    "uncalibrated": {
+      "ece": 0.1031,
+      "brier": 0.2905,
+      "nll": 0.5335,
+      "accuracy": 0.8082
+    },
+    "calibrated": {
+      "ece": 0.1454,
+      "brier": 0.3067,
+      "nll": 0.57,
+      "accuracy": 0.8031
+    }
+  },
+  "I6_fusion_validation_optimised": {
+    "uncalibrated": {
+      "ece": 0.1773,
+      "brier": 0.323,
+      "nll": 0.588,
+      "accuracy": 0.8216
+    },
+    "calibrated": {
+      "ece": 0.2142,
+      "brier": 0.3397,
+      "nll": 0.6215,
+      "accuracy": 0.8216
+    }
+  }
+}

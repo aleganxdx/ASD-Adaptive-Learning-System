@@ -11,9 +11,7 @@ Provides:
 """
 
 from functools import wraps
-from flask import (
-    Blueprint, request, jsonify, session, redirect, url_for
-)
+from flask import Blueprint, request, jsonify, session, redirect, url_for
 
 # These will be initialised by init_auth() called from app.py
 db     = None
@@ -24,6 +22,7 @@ ParentChildMap = None
 TeacherChildMap = None
 LearningSession = None
 EmotionLog = None
+TeacherNote = None
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -49,7 +48,7 @@ def _get_user_model():
 
 def _init_other_models():
     """Initialises additional models for child profile, parent linking and teacher assignments."""
-    global ChildProfile, ParentChildMap, TeacherChildMap, LearningSession, EmotionLog
+    global ChildProfile, ParentChildMap, TeacherChildMap, LearningSession, EmotionLog, TeacherNote
     from datetime import datetime
 
     class ChildProfileModel(db.Model):
@@ -137,11 +136,31 @@ def _init_other_models():
                 "fused_emotion": self.fused_emotion
             }
 
+    class TeacherNoteModel(db.Model):
+        __tablename__ = "teacher_notes"
+        id              = db.Column(db.Integer, primary_key=True)
+        teacher_user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+        child_id        = db.Column(db.String(20), db.ForeignKey("child_profiles.child_id"), nullable=False)
+        note_text       = db.Column(db.Text, nullable=False)
+        created_at      = db.Column(db.DateTime, default=datetime.utcnow)
+        updated_at      = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+        def to_dict(self):
+            return {
+                "id": self.id,
+                "teacher_user_id": self.teacher_user_id,
+                "child_id": self.child_id,
+                "note_text": self.note_text,
+                "created_at": self.created_at.isoformat() if self.created_at else None,
+                "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+            }
+
     ChildProfile = ChildProfileModel
     ParentChildMap = ParentChildMapModel
     TeacherChildMap = TeacherChildMapModel
     LearningSession = LearningSessionModel
     EmotionLog = EmotionLogModel
+    TeacherNote = TeacherNoteModel
 
 
 def run_migrations(_db):
@@ -285,7 +304,6 @@ def register():
     existing = User.query.filter_by(username=username).first()
     if existing:
         return jsonify({"success": False, "error": "Username already taken"}), 409
-
     # ── Create user ───────────────────────────────────────
     hashed_pw = bcrypt.generate_password_hash(password).decode("utf-8")
     new_user  = User(username=username, password=hashed_pw, role=role)
